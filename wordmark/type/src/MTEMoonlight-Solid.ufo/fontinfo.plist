@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>ascender</key>
+    <integer>900</integer>
+    <key>capHeight</key>
+    <integer>700</integer>
+    <key>copyright</key>
+    <string>Moonlight Time Exchange, Solidarity Economies Lab, 2026. Derived from ADAXI and from Liberation Sans Bold (Copyright 2012 Red Hat, Inc.; SIL Open Font License 1.1).</string>
+    <key>descender</key>
+    <integer>-250</integer>
+    <key>familyName</key>
+    <string>MTE Moonlight</string>
+    <key>openTypeHheaAscender</key>
+    <integer>950</integer>
+    <key>openTypeHheaDescender</key>
+    <integer>-300</integer>
+    <key>openTypeHheaLineGap</key>
+    <integer>0</integer>
+    <key>openTypeNameDescription</key>
+    <string>Display capitals for Moonlight Time Exchange. Stylistic set 1 (Signs): moon O, hourglass I, crescents X, eye A.</string>
+    <key>openTypeNameDesigner</key>
+    <string>Alessandro Y. Longo, with Claude</string>
+    <key>openTypeNameLicense</key>
+    <string>Internal use until the licence of ADAXI is confirmed. The parts from Liberation Sans are under the SIL Open Font License 1.1.</string>
+    <key>openTypeNamePreferredFamilyName</key>
+    <string>MTE Moonlight</string>
+    <key>openTypeNamePreferredSubfamilyName</key>
+    <string>Solid</string>
+    <key>openTypeOS2Selection</key>
+    <array>
+      <integer>7</integer>
+    </array>
+    <key>openTypeOS2Type</key>
+    <array/>
+    <key>openTypeOS2TypoAscender</key>
+    <integer>900</integer>
+    <key>openTypeOS2TypoDescender</key>
+    <integer>-250</integer>
+    <key>openTypeOS2TypoLineGap</key>
+    <integer>100</integer>
+    <key>openTypeOS2VendorID</key>
+    <string>MTEX</string>
+    <key>openTypeOS2WeightClass</key>
+    <integer>700</integer>
+    <key>openTypeOS2WinAscent</key>
+    <integer>1000</integer>
+    <key>openTypeOS2WinDescent</key>
+    <integer>320</integer>
+    <key>postscriptFontName</key>
+    <string>MTEMoonlight-Solid</string>
+    <key>postscriptUnderlinePosition</key>
+    <integer>-120</integer>
+    <key>postscriptUnderlineThickness</key>
+    <integer>50</integer>
+    <key>styleMapFamilyName</key>
+    <string>MTE Moonlight Solid</string>
+    <key>styleMapStyleName</key>
+    <string>regular</string>
+    <key>styleName</key>
+    <string>Solid</string>
+    <key>unitsPerEm</key>
+    <integer>1000</integer>
+    <key>versionMajor</key>
+    <integer>0</integer>
+    <key>versionMinor</key>
+    <integer>200</integer>
+    <key>xHeight</key>
+    <integer>700</integer>
+  </dict>
+</plist>

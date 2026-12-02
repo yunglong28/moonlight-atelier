@@ -1,36 +1,51 @@
-"""Step 8. The typeface: MTE Moonlight, two styles.
+"""Step 8. The typeface MTE Moonlight, built the way type designers build fonts.
 
-The letters are the mark's letters: every glyph is drawn in ADAXI and in
-Liberation Sans Bold (the grotesque, Arial's shapes under the SIL OFL),
-each turned into a distance field, and the two fields averaged (T = 0.5,
-the same function as 1-letters.py). Then:
-  Solid    the glyph filled;
-  Contour  the glyph as the mark draws it: two concentric lines, one on the
-           edge and one inside, the way the contour treatment traces shapes.
-The outlines come straight from the distance field (sub-pixel contours),
-simplified, at 1000 units per em.
+Two styles, Solid and Contour, with the shapes of version 0.1 (kept in
+type/v0.1/ for comparison): every glyph is the mark's blend of ADAXI and
+Liberation Sans Bold (the grotesque: Arial's shapes, under the SIL OFL), as a
+distance field, the same function as 1-letters.py. What changed is how a
+shape becomes a font:
+
+  Outlines   potrace (the tracer inside Inkscape) turns each shape into cubic
+             Bézier curves, keeping the pixel corners of ADAXI as corners,
+             instead of chains of short straight segments.
+  Spacing    measured optically: the white each side of a glyph holds in the
+             cap zone, counted to a depth (the area method of tools such as
+             HT Letterspacer). Calibrated so that H keeps its 0.1 sidebearing:
+             the colour of the text stays, the letters even out.
+  Kerning    from the profiles of each pair of neighbours (AV, TA, LT, Y.):
+             where two glyphs leave more white between them than H H does,
+             the pair is drawn closer, never tighter than half that gap.
+  Sources    UFO files in type/src/: the open format Glyphs, RoboFont and
+             FontLab open directly, for a type designer to keep refining.
+  Files      compiled by fontmake (the compiler of the Google Fonts pipeline):
+             OTF with PostScript curves (best in Illustrator and Photoshop),
+             TTF, and WOFF2 for the web. A fixed build date makes the same
+             sources give the same files.
 
 Characters: A-Z, 0-9, punctuation, the accented capitals of Italian, French,
-German and Spanish. Where ADAXI has no glyph (- / # % + = EUR $ and some
-accents) the grotesque is used alone. Accents always come from the
-grotesque, laid on the blended letter.
-
-Signs, as alternates under the OpenType feature ss01 (and salt): O full
-moon, I hourglass, X two crescents back to back, A with an eye. In Figma:
-Type details > Stylistic sets > Set 1.
+German and Spanish; ADAXI's missing glyphs come from the grotesque alone;
+accents always come from the grotesque, laid on the blended letter. Signs
+under the OpenType feature ss01 "Signs" (and salt): moon O, hourglass I,
+crescents X, eye A. Illustrator: OpenType panel > Stylistic sets; Figma: Type
+details > Stylistic sets > Set 1.
 
 Usage:  python3 8-typeface.py
-Needs:  numpy, scipy, pillow, scikit-image, fonttools; fonts/ADAXI.ttf.
-Writes: type/MTEMoonlight-Solid.ttf, type/MTEMoonlight-Contour.ttf,
-        type/specimen.png"""
+Needs:  numpy, scipy, pillow, matplotlib, potracer, ufoLib2, fontmake, brotli;
+        fonts/ADAXI.ttf (not in git).
+Writes: type/src/MTEMoonlight-{Solid,Contour}.ufo,
+        type/MTEMoonlight-{Solid,Contour}.{otf,ttf,woff2}, type/specimen.png"""
 import os, sys, importlib.util
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, binary_dilation, minimum_filter
-from skimage.measure import find_contours
-from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from scipy.ndimage import zoom
+import potrace                                   # pip: potracer (potrace, as in Inkscape)
+import ufoLib2                                   # the UFO source format
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.agl import UV2AGL
+from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("letters", os.path.join(HERE, "1-letters.py"))
@@ -46,7 +61,7 @@ UPM = 1000
 CAPU = 700                  # cap height in font units
 S = CAPU / L.CAP            # font units per pixel of the raster
 TRACK = 0.07 * L.CAP        # extra space after each glyph, px
-EPS = 0.35                  # outline simplification tolerance, px
+UP = 3                      # the field is enlarged this many times before tracing
 SMOOTH = 1.6                # blur of the distance field before tracing, px
 # Contour: lines centred at these field values (px; 0 = the edge, negative = inside), this wide
 RINGS = (2.0, -15.0)
@@ -105,149 +120,314 @@ def ring(f):
     return np.min(lines, axis=0)
 
 
-def dp(pts, eps):
-    if len(pts) < 3:
-        return pts
-    keep = np.zeros(len(pts), bool); keep[0] = keep[-1] = True
-    stack = [(0, len(pts) - 1)]
-    while stack:
-        a, b = stack.pop()
-        if b <= a + 1:
-            continue
-        p1, p2 = pts[a], pts[b]
-        seg = pts[a + 1:b]
-        d = p2 - p1
-        L2 = np.hypot(*d)
-        dist = np.abs(d[1] * seg[:, 0] - d[0] * seg[:, 1] + p2[0] * p1[1] - p2[1] * p1[0]) / L2 if L2 else np.hypot(*(seg - p1).T)
-        i = int(np.argmax(dist))
-        if dist[i] > eps:
-            keep[a + 1 + i] = True
-            stack += [(a, a + 1 + i), (a + 1 + i, b)]
-    return pts[keep]
+
+# ---- outlines: potrace on the enlarged field ---------------------------------
+BASE_Y = (L.CELLH - L.CAP) / 2 + L.CAP     # baseline row in the field cell
+TOP_Y = (L.CELLH - L.CAP) / 2              # cap-height row
 
 
-def area(c):
-    x, y = c[:, 0], c[:, 1]
-    return 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
-
-
-def outline(field, adv_px):
-    """contours of field<0 in font units, with the cell centred on the advance"""
-    f = gaussian_filter(field, SMOOTH)
-    f = np.pad(f, 2, constant_values=f.max())          # closes contours at the cell edge
-    h, w = f.shape
-    base_y = (L.CELLH - L.CAP) / 2 + L.CAP + 2        # baseline row (+2 for the pad)
-    shift_x = (w - 4) / 2 - adv_px / 2 + 2            # cell centre to advance centre
-    polys = []
-    for c in find_contours(f, 0.0):
-        if len(c) < 4:
-            continue
-        pts = np.stack([(c[:, 1] - shift_x) * S, (base_y - c[:, 0]) * S], axis=1)
-        pts = dp(pts, EPS * S)
-        if len(pts) >= 3 and abs(area(pts)) > 30:
-            polys.append(pts)
-    # TrueType: outer contours clockwise, holes counter-clockwise (y up); decide by nesting
-    from matplotlib.path import Path as MPath
-    paths = [MPath(p) for p in polys]
+def trace(field):
+    """the shape (field < 0) as contours of cubic Béziers, in field pixels.
+    Each contour is a list of segments: ("line", p) or ("curve", c1, c2, p),
+    starting from contour["start"]."""
+    g = zoom(gaussian_filter(field, SMOOTH), UP, order=1)
+    g = np.pad(g, 2, constant_values=max(1.0, float(g.max())))
+    plist = potrace.Bitmap(g >= 0).trace(   # potrace reads False as ink
+        turdsize=4 * UP * UP, alphamax=1.0, opticurve=True, opttolerance=0.2)
+    k = lambda p: ((p.x - 2) / UP, (p.y - 2) / UP)
     out = []
-    for i, p in enumerate(polys):
-        depth = sum(1 for j, q in enumerate(paths) if j != i and abs(area(polys[j])) > abs(area(p)) and q.contains_point(p[0]))
-        cw = area(p) < 0
-        want_cw = depth % 2 == 0
-        out.append(p if cw == want_cw else p[::-1])
+    for c in plist:
+        segs = []
+        for s in c.segments:
+            if s.is_corner:
+                segs += [("line", k(s.c)), ("line", k(s.end_point))]
+            else:
+                segs.append(("curve", k(s.c1), k(s.c2), k(s.end_point)))
+        out.append({"start": k(c.start_point), "segs": segs})
     return out
 
 
-def draw_glyph(polys):
-    pen = TTGlyphPen(None)
-    for p in polys:
-        pts = [(int(round(x)), int(round(y))) for x, y in p]
-        dedup = [pts[0]] + [q for k, q in enumerate(pts[1:], 1) if q != pts[k - 1]]
-        if len(dedup) < 3:
-            continue
-        pen.moveTo(dedup[0])
-        for q in dedup[1:]:
-            pen.lineTo(q)
-        pen.closePath()
-    return pen.glyph()
+def poly(contour, n=8):
+    """a contour flattened to points, for areas and nesting"""
+    pts = [contour["start"]]
+    for s in contour["segs"]:
+        if s[0] == "line":
+            pts.append(s[1])
+        else:
+            p0 = np.array(pts[-1]); c1, c2, p3 = map(np.array, s[1:])
+            for t in np.linspace(0, 1, n + 1)[1:]:
+                pts.append(tuple((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * c1 + 3 * (1 - t) * t * t * c2 + t ** 3 * p3))
+    return np.array(pts)
 
 
+def signed_area(p):
+    x, y = p[:, 0], p[:, 1]
+    return 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+def draw(contours, glyph, shift_px):
+    """into a UFO glyph, in font units: y up, PostScript direction (outer
+    contours counter-clockwise, holes clockwise), decided by nesting"""
+    from matplotlib.path import Path as MPath
+    to = lambda p: (round((p[0] - shift_px) * S), round((BASE_Y - p[1]) * S))
+    polys = [np.array([to(p) for p in poly(c)], float) for c in contours]
+    paths = [MPath(p) for p in polys]
+    pen = glyph.getPen()
+    for i, c in enumerate(contours):
+        depth = sum(1 for j, q in enumerate(paths)
+                    if j != i and abs(signed_area(polys[j])) > abs(signed_area(polys[i])) and q.contains_point(polys[i][0]))
+        ccw = signed_area(polys[i]) > 0
+        rec = RecordingPen()
+        rec.moveTo(to(c["start"]))
+        for s in c["segs"]:
+            if s[0] == "line":
+                if to(s[1]) != rec.value[-1][1][-1]:
+                    rec.lineTo(to(s[1]))
+            else:
+                rec.curveTo(to(s[1]), to(s[2]), to(s[3]))
+        rec.closePath()
+        rec.replay(pen if ccw == (depth % 2 == 0) else ReverseContourPen(pen))
+
+
+# ---- spacing: the white each side holds, measured -----------------------------
+# Optical spacing by area (the method of tools such as HT Letterspacer): for each
+# row of the cap zone, the white between the side of the glyph and its ink,
+# counted up to a depth D. A flat side (H) holds no white of its own, a round or
+# open side (O, A, T) holds some, so it gets less sidebearing. TARGET is set so
+# that H keeps exactly the sidebearing it had in version 0.1: the text keeps
+# its colour, the letters only even out.
+D = 0.15 * L.CAP
+MINSB = 0.012 * L.CAP
+
+
+def zone_profile(mask):
+    """per row of the cap zone: first and last ink column (nan where empty)"""
+    rows = mask[int(round(TOP_Y)):int(round(BASE_Y))]
+    has = rows.any(axis=1)
+    first = np.where(has, rows.argmax(axis=1), np.nan)
+    last = np.where(has, rows.shape[1] - 1 - rows[:, ::-1].argmax(axis=1), np.nan)
+    return first, last
+
+
+def white(depths):
+    return float(np.nansum(np.minimum(np.nan_to_num(depths, nan=D), D)) + 0.0)
+
+
+class Spacer:
+    def __init__(self, ref_mask, ref_sb):
+        f, l = zone_profile(ref_mask)
+        self.n = len(f)
+        self.target = ref_sb * self.n + white(f - np.nanmin(f))
+
+    def sides(self, mask):
+        f, l = zone_profile(mask)
+        if np.all(np.isnan(f)):
+            return None
+        a_l = white(f - np.nanmin(f))
+        a_r = white(np.nanmax(l) - l)
+        return (max(MINSB, (self.target - a_l) / self.n), max(MINSB, (self.target - a_r) / self.n))
+
+
+# ---- kerning: the gap between two neighbours, measured ------------------------
+KD = 0.3 * L.CAP        # depth up to which white between two glyphs counts
+KF = 0.55               # how much of the extra white a kern pair takes back
+KMIN = 12               # pairs under this (font units) are not worth a kern
+
+
+def kern_pairs(prof, names):
+    """prof[name] = (left white per row, right white per row) in px, with the
+    glyph placed at its sidebearings; returns {(left, right): units}"""
+    ref = None
+    pairs = {}
+    gap = lambda a, b: np.minimum(np.nan_to_num(prof[a][1], nan=KD) + np.nan_to_num(prof[b][0], nan=KD), KD)
+    ref = float(gap("H", "H").mean())
+    for a in names:
+        for b in names:
+            g = gap(a, b)
+            k = -KF * (float(g.mean()) - ref)
+            # never closer than half the reference gap at the tightest row
+            tight = float(np.nanmin(np.nan_to_num(prof[a][1], nan=1e9) + np.nan_to_num(prof[b][0], nan=1e9)))
+            k = max(k, -(tight - ref * 0.5))
+            k = min(k, 0.0) if k < 0 else min(k, 0.25 * ref)
+            u = int(round(k * S / 5.0) * 5)
+            if abs(u) >= KMIN:
+                pairs[(a, b)] = u
+    return pairs
+
+
+# ---- the family -------------------------------------------------------------
 def gname(ch):
-    from fontTools.agl import UV2AGL
     return UV2AGL.get(ord(ch), "uni%04X" % ord(ch))
 
 
-def build(style):
-    shape = (lambda f: f) if style == "Solid" else ring
-    order = [".notdef", "space"]
-    glyphs, metrics, cmap = {}, {}, {}
-    glyphs[".notdef"] = TTGlyphPen(None).glyph(); metrics[".notdef"] = (500, 0)
-    glyphs["space"] = TTGlyphPen(None).glyph(); metrics["space"] = (int(0.32 * UPM), 0); cmap[32] = "space"
+BASE_OF = {"À": "A", "Á": "A", "Â": "A", "Ä": "A", "È": "E", "É": "E", "Ê": "E", "Ë": "E",
+           "Ì": "I", "Í": "I", "Î": "I", "Ï": "I", "Ò": "O", "Ó": "O", "Ô": "O", "Ö": "O",
+           "Ù": "U", "Ú": "U", "Û": "U", "Ü": "U", "Ç": "C", "Ñ": "N"}
+VERSION = (0, 200)   # 0.2
+
+
+def shapes():
+    """every glyph once: name -> (field, advance in px, unicode or None)"""
+    out = {}
     for ch in CAPS + FIGS + PUNCT + ACCENTS:
         f, adv = field_for(ch)
-        adv += TRACK
-        g = draw_glyph(outline(shape(f), adv))
-        n = gname(ch)
-        order.append(n); glyphs[n] = g; cmap[ord(ch)] = n
-        metrics[n] = (int(round(adv * S)), 0)
+        out[gname(ch)] = (f, adv, ord(ch), ch)
     for ch, n in SIGNS.items():
         f, w = sign_field(n)
-        adv = (field_for("A")[1] if ch == "A" else w) + TRACK
-        g = draw_glyph(outline(shape(f), adv))
-        order.append(n); glyphs[n] = g; metrics[n] = (int(round(adv * S)), 0)
-    fb = FontBuilder(UPM, isTTF=True)
-    fb.setupGlyphOrder(order)
-    fb.setupCharacterMap(cmap)
-    fb.setupGlyf(glyphs)
-    glyf = fb.font["glyf"]
-    hmtx = {}
-    for n in order:
-        g = glyf[n]
-        g.recalcBounds(glyf)
-        lsb = getattr(g, "xMin", 0) if g.numberOfContours else 0
-        hmtx[n] = (metrics[n][0], lsb)
-    fb.setupHorizontalMetrics(hmtx)
-    fb.setupHorizontalHeader(ascent=900, descent=-250)
-    family = "MTE Moonlight"
-    fb.setupNameTable({
-        "familyName": family, "styleName": style,
-        "uniqueFontIdentifier": f"MTEMoonlight-{style}",
-        "fullName": f"{family} {style}", "psName": f"MTEMoonlight-{style}",
-        "version": "Version 0.1",
-        "copyright": "Moonlight Time Exchange, Solidarity Economies Lab, 2026. Derived from ADAXI and from Liberation Sans Bold (Copyright 2012 Red Hat, Inc.; SIL Open Font License 1.1).",
-        "description": "Display capitals for Moonlight Time Exchange. Stylistic set 1: signs (moon O, hourglass I, crescents X, eye A).",
-        "licenseDescription": "Internal use until the licence of ADAXI is confirmed. The parts from Liberation Sans are under the SIL Open Font License 1.1.",
-    })
-    fb.setupOS2(sTypoAscender=900, sTypoDescender=-250, sTypoLineGap=100, usWinAscent=1000, usWinDescent=300,
-                sCapHeight=CAPU, sxHeight=CAPU, fsType=0, achVendID="MTEX", usWeightClass=700 if style == "Solid" else 400)
-    fb.setupPost()
-    fb.setupHead(unitsPerEm=UPM)
-    fea = "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n" + "".join(
-        f"feature {tag} {{ {' '.join(f'sub {gname(c)} by {n};' for c, n in SIGNS.items())} }} {tag};\n" for tag in ("ss01", "salt"))
-    addOpenTypeFeaturesFromString(fb.font, fea)
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, f"MTEMoonlight-{style}.ttf")
-    fb.save(path)
-    print(f"type/MTEMoonlight-{style}.ttf", len(order), "glyphs")
+        out[n] = (f, field_for("A")[1] if ch == "A" else w, None, ch)
+    return out
+
+
+def metrics(sh):
+    """sidebearings and advance of each glyph, from the Solid shapes"""
+    masks = {n: gaussian_filter(v[0], SMOOTH) < 0 for n, v in sh.items()}
+    # version 0.1 put each glyph in the middle of (advance + TRACK): H's sidebearing then was
+    fH, advH = sh["H"][0], sh["H"][1]
+    cols = np.where(masks["H"].any(axis=0))[0]
+    old_sb = ((advH + TRACK) - (cols[-1] - cols[0] + 1)) / 2
+    sp = Spacer(masks["H"], old_sb)
+    out, prof = {}, {}
+    letters = set(gname(c) for c in CAPS + FIGS) | set(SIGNS.values())
+    for n, (f, adv, cp, ch) in sh.items():
+        m = masks[n]
+        cols = np.where(m.any(axis=0))[0]
+        x0, x1 = cols[0], cols[-1] + 1
+        if n in letters or ch in BASE_OF:
+            base = masks[gname(BASE_OF[ch])] if ch in BASE_OF else m
+            lsb, rsb = sp.sides(base)
+            # an accent may stick out of its base letter: measure the base, place by the base
+            bc = np.where(base.any(axis=0))[0]
+            bx0, bx1 = bc[0], bc[-1] + 1
+            shift = bx0 - lsb
+            width = (bx1 - bx0) + lsb + rsb
+        else:   # punctuation keeps the spacing of version 0.1: centred in advance + TRACK
+            width = adv + TRACK
+            shift = x0 - ((width - (x1 - x0)) / 2)
+        out[n] = (shift, width)
+        f_, l_ = zone_profile(m)
+        prof[n] = (f_ - shift, (shift + width) - (l_ + 1))
+    return out, prof
+
+
+def build(style, sh, place, kerning, groups):
+    ufo = ufoLib2.Font()
+    i = ufo.info
+    i.familyName = "MTE Moonlight"
+    i.styleName = style
+    i.styleMapFamilyName = f"MTE Moonlight {style}"
+    i.styleMapStyleName = "regular"
+    i.openTypeNamePreferredFamilyName = "MTE Moonlight"
+    i.openTypeNamePreferredSubfamilyName = style
+    i.postscriptFontName = f"MTEMoonlight-{style}"
+    i.versionMajor, i.versionMinor = VERSION
+    i.unitsPerEm = UPM
+    i.capHeight = CAPU
+    i.xHeight = CAPU
+    i.ascender, i.descender = 900, -250
+    i.openTypeHheaAscender, i.openTypeHheaDescender, i.openTypeHheaLineGap = 950, -300, 0
+    i.openTypeOS2TypoAscender, i.openTypeOS2TypoDescender, i.openTypeOS2TypoLineGap = 900, -250, 100
+    i.openTypeOS2WinAscent, i.openTypeOS2WinDescent = 1000, 320
+    i.openTypeOS2Selection = [7]                      # use the typo metrics
+    i.openTypeOS2WeightClass = 700 if style == "Solid" else 300
+    i.openTypeOS2Type = []                            # installable, no restriction
+    i.openTypeOS2VendorID = "MTEX"
+    i.postscriptUnderlinePosition, i.postscriptUnderlineThickness = -120, 50
+    i.copyright = ("Moonlight Time Exchange, Solidarity Economies Lab, 2026. Derived from ADAXI and from "
+                   "Liberation Sans Bold (Copyright 2012 Red Hat, Inc.; SIL Open Font License 1.1).")
+    i.openTypeNameDesigner = "Alessandro Y. Longo, with Claude"
+    i.openTypeNameDescription = ("Display capitals for Moonlight Time Exchange. Stylistic set 1 (Signs): "
+                                 "moon O, hourglass I, crescents X, eye A.")
+    i.openTypeNameLicense = ("Internal use until the licence of ADAXI is confirmed. The parts from Liberation Sans "
+                             "are under the SIL Open Font License 1.1.")
+    shape = (lambda f: f) if style == "Solid" else ring
+    order = [".notdef", "space"]
+    nd = ufo.newGlyph(".notdef"); nd.width = 500
+    p = nd.getPen()
+    for box in (((50, 0), (450, 0), (450, 700), (50, 700)), ((100, 50), (100, 650), (400, 650), (400, 50))):
+        p.moveTo(box[0]); [p.lineTo(q) for q in box[1:]]; p.closePath()
+    sp = ufo.newGlyph("space"); sp.width = int(0.32 * UPM); sp.unicodes = [32]
+    for n, (f, adv, cp, ch) in sh.items():
+        g = ufo.newGlyph(n)
+        if cp is not None:
+            g.unicodes = [cp]
+        shift, width = place[n]
+        g.width = int(round(width * S))
+        draw(trace(shape(f)), g, shift)
+        order.append(n)
+    ufo.lib["public.glyphOrder"] = order
+    ufo.groups.update(groups)
+    ufo.kerning.update(kerning)
+    sub = " ".join(f"sub {gname(c)} by {n};" for c, n in SIGNS.items())
+    ufo.features.text = (
+        "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
+        f'feature ss01 {{ featureNames {{ name "Signs"; }}; {sub} }} ss01;\n'
+        f"feature salt {{ {sub} }} salt;\n")
+    os.makedirs(os.path.join(OUT, "src"), exist_ok=True)
+    path = os.path.join(OUT, "src", f"MTEMoonlight-{style}.ufo")
+    ufo.save(path, overwrite=True)
+    print(f"type/src/MTEMoonlight-{style}.ufo", len(order), "glyphs", len(kerning), "kerning pairs")
     return path
 
 
-def specimen(paths):
-    W, H = 2400, 1500
+def kerning_and_groups(sh, prof):
+    """pairs between capitals, figures and . , -; accented capitals
+    kern like their base letter, through UFO kerning groups"""
+    names = [gname(c) for c in CAPS + FIGS + ".,-"]   # the signs keep the spacing they were drawn with
+    pairs = kern_pairs(prof, names)
+    fam = {}
+    for ch, b in BASE_OF.items():
+        fam.setdefault(gname(b), [gname(b)]).append(gname(ch))
+    groups = {}
+    for b, members in fam.items():
+        groups[f"public.kern1.{b}"] = members
+        groups[f"public.kern2.{b}"] = members
+    side = lambda n, k: f"public.kern{k}.{n}" if n in fam else n
+    kerning = {(side(a, 1), side(b, 2)): v for (a, b), v in pairs.items()}
+    return kerning, groups
+
+
+def compile_fonts(ufos):
+    """fontmake, the compiler of the Google Fonts pipeline: OTF (CFF, for Adobe
+    apps), TTF; then WOFF2 for the web. SOURCE_DATE_EPOCH fixes the build date,
+    so the same sources give the same files."""
+    import subprocess
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1764633600")   # 2 December 2025, 00:00 UTC: any fixed date
+    subprocess.run(["fontmake", "-u", *ufos, "-o", "otf", "ttf", "--output-dir", OUT], check=True, env=env,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for style in ("Solid", "Contour"):
+        f = TTFont(os.path.join(OUT, f"MTEMoonlight-{style}.ttf"), recalcTimestamp=False)
+        f.flavor = "woff2"
+        f.save(os.path.join(OUT, f"MTEMoonlight-{style}.woff2"))
+    print("type/MTEMoonlight-{Solid,Contour}.{otf,ttf,woff2}")
+
+
+def specimen():
+    W, H = 2400, 1640
     im = Image.new("RGB", (W, H), (12, 14, 19))
     d = ImageDraw.Draw(im)
-    y = 60
-    for p, col in zip(paths, [(236, 232, 221), (187, 128, 231)]):
-        for size, text in [(150, "MOONLIGHT TIME EXCHANGE"), (90, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"), (90, "0123456789 .,:;!? -/&@#%+=€$"),
-                           (90, "ÀÈÉÌÒÙ ÄÖÜ ÇÑ «ORE» “TEMPO”")]:
-            f = ImageFont.truetype(p, size)
-            d.text((60, y), text, font=f, fill=col)
-            y += int(size * 1.15)
-        y += 30
-    out = os.path.join(OUT, "specimen.png")
-    im.save(out)
+    y = 50
+    dim = (120, 118, 112)
+    lines = [("v0.1", os.path.join(OUT, "v0.1", "MTEMoonlight-Solid.ttf"), (150, 146, 138), 110, "AVATAR LAVA TOWER · WAVY TAP"),
+             ("0.2", os.path.join(OUT, "MTEMoonlight-Solid.otf"), (236, 232, 221), 110, "AVATAR LAVA TOWER · WAVY TAP"),
+             ("0.2", os.path.join(OUT, "MTEMoonlight-Solid.otf"), (236, 232, 221), 150, "MOONLIGHT TIME EXCHANGE"),
+             ("0.2", os.path.join(OUT, "MTEMoonlight-Solid.otf"), (236, 232, 221), 84, "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789"),
+             ("v0.1", os.path.join(OUT, "v0.1", "MTEMoonlight-Contour.ttf"), (140, 110, 170), 110, "AVATAR LAVA TOWER · WAVY TAP"),
+             ("0.2", os.path.join(OUT, "MTEMoonlight-Contour.otf"), (187, 128, 231), 110, "AVATAR LAVA TOWER · WAVY TAP"),
+             ("0.2", os.path.join(OUT, "MTEMoonlight-Contour.otf"), (187, 128, 231), 150, "MOONLIGHT TIME EXCHANGE"),
+             ("0.2 ss01", os.path.join(OUT, "MTEMoonlight-Contour.otf"), (163, 226, 11), 110, "MOONLIGHT TIME EXCHANGE")]
+    for tag, p, col, size, text in lines:
+        f = ImageFont.truetype(p, size)
+        d.text((20, y + size * 0.3), tag, font=ImageFont.truetype(LIB, 26), fill=dim)
+        d.text((220, y), text, font=f, fill=col, features=["kern", "ss01"] if "ss01" in tag else ["kern"])
+        y += int(size * 1.3)
+    im.save(os.path.join(OUT, "specimen.png"))
     print("type/specimen.png")
 
 
 if __name__ == "__main__":
-    specimen([build("Solid"), build("Contour")])
+    sh = shapes()
+    place, prof = metrics(sh)
+    kerning, groups = kerning_and_groups(sh, prof)
+    ufos = [build(s, sh, place, kerning, groups) for s in ("Solid", "Contour")]
+    compile_fonts(ufos)
+    specimen()

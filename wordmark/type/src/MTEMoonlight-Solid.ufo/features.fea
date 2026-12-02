@@ -1,0 +1,4 @@
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+feature ss01 { featureNames { name "Signs"; }; sub O by O.ss01; sub I by I.ss01; sub X by X.ss01; sub A by A.ss01; } ss01;
+feature salt { sub O by O.ss01; sub I by I.ss01; sub X by X.ss01; sub A by A.ss01; } salt;

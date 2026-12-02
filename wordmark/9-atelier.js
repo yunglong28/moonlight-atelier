@@ -54,7 +54,7 @@ onmessage = function (e) {
 `);
 cp(require.resolve("opentype.js/dist/opentype.min.js"), "opentype.min.js");
 cp(path.join(path.dirname(require.resolve("opentype.js/package.json")), "LICENSE"), "opentype.LICENSE.txt");  /* MIT: the notice travels with the copy */
-for (const s of ["Solid", "Contour"]) cp(path.join(HERE, "type", `MTEMoonlight-${s}.ttf`), `fonts/MTEMoonlight-${s}.ttf`);
+for (const s of ["Solid", "Contour"]) for (const x of ["ttf", "otf"]) cp(path.join(HERE, "type", `MTEMoonlight-${s}.${x}`), `fonts/MTEMoonlight-${s}.${x}`);
 
 /* images: the twelve posters' first, then the library, then the board */
 const refs = [];

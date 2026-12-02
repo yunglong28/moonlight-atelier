@@ -204,7 +204,7 @@ table.lic td,table.lic th { border-bottom:1px solid var(--hair); padding:6px 8px
 
 <section id="typeface" class="page"><div class="wrap">
   <h2>MTE Moonlight</h2>
-  <p>The letters of the mark, as a typeface: each glyph halfway between ADAXI and a grotesque (Liberation Sans Bold). Two styles, Solid and Contour, capitals, figures, punctuation and the accents of Italian, French, German and Spanish. Stylistic set 1 turns O, I, X and A into the signs of the mark: the full moon, the hourglass, the two crescents, the eye.</p>
+  <p>The letters of the mark, as a typeface: each glyph halfway between ADAXI and a grotesque (Liberation Sans Bold), traced as Bézier curves, spaced optically and kerned. Two styles, Solid and Contour, capitals, figures, punctuation and the accents of Italian, French, German and Spanish. Stylistic set 1 turns O, I, X and A into the signs of the mark: the full moon, the hourglass, the two crescents, the eye.</p>
   <div class="controls">
     <input type="text" id="tt" value="Moonlight Time Exchange" aria-label="Test text">
     <select id="tf" aria-label="Style"><option>Solid</option><option>Contour</option></select>
@@ -216,7 +216,8 @@ table.lic td,table.lic th { border-bottom:1px solid var(--hair); padding:6px 8px
   <div class="glyphs" id="glyphs"></div>
   <h3>Files</h3>
   <p>In Figma: install the TTF on your computer, then pick MTE Moonlight in the text panel; the signs are under Type details → Stylistic sets → Set 1.</p>
-  <div class="controls"><button class="b" data-font="Solid">Download Solid (TTF)</button><button class="b" data-font="Contour">Download Contour (TTF)</button></div>
+  <div class="controls"><button class="b" data-font="Solid.otf">Solid · OTF</button><button class="b" data-font="Contour.otf">Contour · OTF</button><button class="b" data-font="Solid.ttf">Solid · TTF</button><button class="b" data-font="Contour.ttf">Contour · TTF</button></div>
+  <p style="margin-top:10px;font-size:12px;color:var(--dim)">OTF for Illustrator, Photoshop and InDesign (Stylistic sets in the OpenType panel); TTF works everywhere, Figma included. Kerning is built in.</p>
   <p style="margin-top:14px;font-size:12px;color:var(--dim)">Licence: internal until the licence of ADAXI is confirmed; the parts from Liberation Sans are under the SIL Open Font License 1.1.</p>
 </div></section>
 
@@ -439,8 +440,7 @@ function placeText(s, i) {
   t.y = y0 + [0, 0.11, 0.18][i];
   const font = FONTS[t.face];
   if (font) {   /* the longest line fits in 88% of the width */
-    const longest = Math.max(...t.text.toUpperCase().split("\n").map((l) =>
-      glyphsOf(font, t.face, l, t.signs).reduce((a, g) => a + g.advanceWidth / font.unitsPerEm + t.track, 0)));
+    const longest = Math.max(...t.text.toUpperCase().split("\n").map((l) => layoutLine(font, t.face, l, t.signs, 1, t.track).width));
     if (longest > 0) t.size = Math.min(t.size, (0.88 - t.x * 0) / longest);
   }
 }
@@ -523,20 +523,30 @@ function markSVG(s, W, H) {
 function glyphsOf(font, face, line, signs) {
   return [...line].map((ch) => (signs && SIGNGLYPH[face][ch]) || font.charToGlyph(ch));
 }
+/* one line set as the font sets it: advances, the font's kerning, tracking */
+function layoutLine(font, face, line, signs, size, track) {
+  const gs = glyphsOf(font, face, line, signs), sc = size / font.unitsPerEm, out = [];
+  let x = 0;
+  gs.forEach((g, i) => {
+    if (i) x += font.getKerningValue(gs[i - 1], g) * sc + track;
+    out.push({ g, x });
+    x += g.advanceWidth * sc;
+  });
+  return { glyphs: out, width: x };
+}
 function textSVG(s, W, H) {
   const out = [];
   s.texts.forEach((t, i) => {
     if (!t.on || !t.text.trim()) return;
     const font = FONTS[t.face];
     if (!font) return;
-    const size = t.size * W, sc = size / font.unitsPerEm, tr = t.track * size;
+    const size = t.size * W, tr = t.track * size;
     let y = t.y * H + 0.7 * size;
     const ds = [];
     for (const line of t.text.toUpperCase().split("\n")) {
-      const gs = glyphsOf(font, t.face, line, t.signs);
-      const width = gs.reduce((a, g) => a + g.advanceWidth * sc + tr, 0) - (gs.length ? tr : 0);
-      let x = t.align === "center" ? t.x * W - width / 2 : t.align === "right" ? t.x * W - width : t.x * W;
-      for (const g of gs) { const d = g.getPath(x, y, size).toPathData(2); if (d) ds.push(d); x += g.advanceWidth * sc + tr; }
+      const L = layoutLine(font, t.face, line, t.signs, size, tr);
+      const x0 = t.align === "center" ? t.x * W - L.width / 2 : t.align === "right" ? t.x * W - L.width : t.x * W;
+      for (const { g, x } of L.glyphs) { const d = g.getPath(x0 + x, y, size).toPathData(2); if (d) ds.push(d); }
       y += size * t.lead;
     }
     if (ds.length) out.push(`<path id="Text ${i + 1}" fill="${t.color}" d="${ds.join("")}"/>`);
@@ -708,13 +718,13 @@ function renderTester() {
   const box = el.clientWidth - 48;
   const words = $("tt").value.toUpperCase().split(" ");
   let line = [], rows = [];
-  const wOf = (str) => glyphsOf(font, face, str, signs).reduce((a, g) => a + g.advanceWidth * size / font.unitsPerEm, 0);
+  const wOf = (str) => layoutLine(font, face, str, signs, size, 0).width;
   for (const w of words) { const t = line.concat(w).join(" "); if (line.length && wOf(t) > box) { rows.push(line.join(" ")); line = [w]; } else line.push(w); }
   rows.push(line.join(" "));
   for (const r of rows) {
-    let x = 0;
-    for (const g of glyphsOf(font, face, r, signs)) { out.push(g.getPath(x, y, size).toPathData(2)); x += g.advanceWidth * size / font.unitsPerEm; }
-    maxW = Math.max(maxW, x); y += size * 1.05;
+    const L = layoutLine(font, face, r, signs, size, 0);
+    for (const { g, x } of L.glyphs) out.push(g.getPath(x, y, size).toPathData(2));
+    maxW = Math.max(maxW, L.width); y += size * 1.05;
   }
   el.innerHTML = `<svg viewBox="0 0 ${Math.max(1, box)} ${Math.round(y - size * 0.15)}" width="100%"><path fill="currentColor" d="${out.join("")}"/></svg>`;
 }
@@ -759,7 +769,7 @@ function bind() {
   });
   for (const id of ["tt", "tf", "ts", "tz"]) $(id).addEventListener("input", renderTester);
   document.querySelectorAll("[data-font]").forEach((b) => b.onclick = async () => {
-    const r = await fetch(`fonts/MTEMoonlight-${b.dataset.font}.ttf`); saveFile(`MTEMoonlight-${b.dataset.font}.ttf`, await r.blob());
+    const r = await fetch(`fonts/MTEMoonlight-${b.dataset.font}`); saveFile(`MTEMoonlight-${b.dataset.font}`, await r.blob());
   });
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input,textarea,select")) return;

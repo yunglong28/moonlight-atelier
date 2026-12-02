@@ -16,7 +16,9 @@ the posters that set it over images about time, work, money and the Moon.
 | `proofs/moonlight-time-exchange-proofs.pdf` | the proof page as an A4 PDF | `5-pdf.js` |
 | `figma/` | a local Figma plugin that builds the assets as components (Mark, Background/…, Poster template) in a Figma file; see `figma/README.md` | `figma/code.js`, fed by `6-figma-bundle.js` |
 | `out/figma/` | the marks, backgrounds and posters as light SVGs for Figma (2.2 MB in all instead of 22): drag them into a Figma file; layers are named Ground, Ink …, Halo, Mark | `7-vectors.py` |
-| `type/` | the typeface MTE Moonlight, Solid and Contour (TTF), and a specimen | `8-typeface.py` |
+| `type/` | the typeface MTE Moonlight 0.2, Solid and Contour: OTF (for Adobe apps), TTF, WOFF2 (web), and a specimen comparing it with 0.1 | `8-typeface.py` |
+| `type/src/` | the typeface's UFO sources: open them in Glyphs, RoboFont or FontLab to keep refining | `8-typeface.py` |
+| `type/v0.1/` | the first version of the typeface, kept for comparison | |
 | `atelier/` | the poster atelier: a web page to make posters live (image, treatment, colours, mark, text), exporting SVG, PNG or SVG for Figma | `9-atelier.js` from `atelier-page.html` |
 | `posters.js` | the twelve posters and the palette as data, read by `3-plates.js` and by the atelier's presets | by hand |
 | `out/assets.json` | palette and each poster's title, source, licence, public or internal | `3-plates.js` |
@@ -77,12 +79,14 @@ which numbers to change.
 7. **Light vectors** (`7-vectors.py`). Redraws every SVG of step 3 with as
    few points as keep its shape and names its layers, into `out/figma/`:
    drag these into Figma to edit them.
-8. **Typeface** (`8-typeface.py`). MTE Moonlight in two styles, from the
-   same letters as the mark: Solid (filled) and Contour (an edge line, plus
-   an inner line where the stem is wide enough). Capitals, figures,
-   punctuation, the accents of Italian, French, German and Spanish; the
-   signs (moon O, hourglass I, crescents X, eye A) under stylistic set 1
-   (`ss01`). The grotesque half is always Liberation Sans Bold, kept in
+8. **Typeface** (`8-typeface.py`). MTE Moonlight 0.2, Solid and Contour,
+   from the same letters as the mark, built as type designers build fonts:
+   outlines traced into Bézier curves by potrace, spacing measured optically
+   and calibrated on H, kerning from the profiles of each pair, UFO sources
+   compiled by fontmake into OTF, TTF and WOFF2. Capitals, figures,
+   punctuation, the accents of Italian, French, German and Spanish; the signs
+   (moon O, hourglass I, crescents X, eye A) under stylistic set 1 (`ss01`,
+   "Signs"). The grotesque half is always Liberation Sans Bold, kept in
    `../fonts/` with its licence (SIL OFL 1.1): its shapes are Arial's, but
    unlike Arial its licence allows a derived typeface.
 9. **Atelier** (`9-atelier.js`). Builds `atelier/` around `atelier-page.html`:
@@ -129,7 +133,7 @@ the other. Red (`#E0261D`, the atelier's default) was dropped as too heavy.
 
 From the repo root:
 
-    pip install numpy scipy pillow scikit-image fonttools matplotlib   # steps 1, 2, 7, 8
+    pip install numpy scipy pillow scikit-image fonttools matplotlib potracer ufoLib2 fontmake brotli   # steps 1, 2, 7, 8
     cd wordmark && npm install              # step 4 (puppeteer-core)
     sh make.sh
 
