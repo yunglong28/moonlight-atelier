@@ -1,0 +1,8 @@
+# the gather run and the are.na board: research material, not the identity,
+# and partly copyrighted. It stays on this machine.
+NUOVE REF/
+node_modules/
+.DS_Store
+*.env
+.env*
+arena.env*

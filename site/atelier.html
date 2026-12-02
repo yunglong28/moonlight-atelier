@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>MOONLIGHT ATELIER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&family=Archivo+Narrow:wght@400..700&display=swap">
+<style>
+  /* the identity's own ink table — _core.js, not a new palette */
+  :root {
+    /* @INK — the table in _core.js, written in here by mkbundle.js */
+    /* the console is a night shift: the sheet is the only thing lit */
+    --surface:#12141a; --text:#e7e3d8; --raise:#1e2129; --ground:#2a2d35;
+    --fluo:var(--acid); --blu:var(--red); --rule:#4a4f5b; --dim:#8e929c; --dimmer:#6b6f79;
+    --hair:rgba(231,227,216,.11); --well:rgba(231,227,216,.05); color-scheme:dark;
+    --sans:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;
+    --bar:44px; --panel:clamp(320px, 26vw, 380px);
+  }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    margin:0; background:var(--ground); color:var(--text);
+    font:400 12.5px/1.5 var(--sans); font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    display:grid; grid-template-rows:var(--bar) minmax(0,1fr) auto; height:100dvh; overflow:hidden;
+  }
+  h1,h2,h3 { margin:0; font-weight:700; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  button:disabled { cursor:default; opacity:.35; }
+  :focus-visible { outline:2px solid var(--blu); outline-offset:1px; }
+  .caps, .eyebrow { font-stretch:118%; letter-spacing:.13em; text-transform:uppercase; }
+  .eyebrow { font-size:10px; font-weight:600; color:var(--dim); }
+  kbd { font:600 10px/1 var(--sans); padding:2px 4px; border:1px solid var(--hair);
+        color:var(--dim); background:var(--surface); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---- the bar: who, which plate, what to do with it ----------------------
+     Three clusters, left to right in the order a session runs: the plate in
+     hand (number, name, undo), the ways to make one (presets, nine, roll),
+     and the one way out (export). Each cluster has one loud button at most. */
+  header { display:flex; align-items:stretch; background:var(--surface);
+           border-bottom:1px solid var(--rule); min-width:0; }
+  .brand { display:flex; align-items:center; gap:8px; padding:0 14px; border-right:1px solid var(--rule); flex:none; }
+  .brand .dot { width:11px; height:11px; flex:none; border-radius:50%; background:linear-gradient(90deg, var(--text) 44%, transparent 44% 56%, var(--text) 56%); }
+  .brand h1 { font-size:12px; font-stretch:118%; letter-spacing:.13em; text-transform:uppercase; white-space:nowrap; }
+  nav { display:flex; align-items:stretch; flex:none; border-right:1px solid var(--rule); }
+  nav a { display:flex; align-items:center; padding:0 12px; text-decoration:none; color:var(--dim);
+          font-size:11px; font-weight:600; font-stretch:112%; letter-spacing:.09em;
+          text-transform:uppercase; white-space:nowrap; box-shadow:inset 0 -3px 0 transparent; }
+  nav a:hover { color:var(--text); }
+  nav a[aria-current=page] { color:var(--text); box-shadow:inset 0 -3px 0 var(--text); }
+  nav a:focus-visible { outline-offset:-2px; }
+
+  .doc { display:flex; align-items:center; gap:2px; padding:0 10px 0 14px; min-width:0; flex:0 1 auto; }
+  .doc .no { color:var(--dim); font-weight:600; font-size:12px; margin-right:2px; }
+  .doc input { background:transparent; border:1px solid transparent; padding:4px 5px; font-weight:700; font-size:12.5px; }
+  .doc input:hover { border-color:var(--hair); }
+  .doc input:focus { outline:none; border-color:var(--blu); background:var(--surface); }
+  .doc input.num { width:46px; text-align:right; }
+  .doc input.nom { width:150px; min-width:60px; font-weight:500; }
+  .hist { display:flex; align-items:center; gap:2px; padding:0 8px; border-left:1px solid var(--hair); }
+  .spacer { flex:1 1 auto; }
+  .acts { display:flex; align-items:center; gap:6px; padding:0 10px; flex:none; }
+  .acts.out { border-left:1px solid var(--rule); padding:0 10px 0 10px; }
+
+  button.b { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; flex:none;
+             height:28px; background:var(--surface); border:1px solid var(--rule); padding:0 11px;
+             font-size:11px; font-weight:600; font-stretch:112%; letter-spacing:.09em; text-transform:uppercase; }
+  button.b:hover:not(:disabled) { background:var(--raise); }
+  button.b:active:not(:disabled) { background:var(--text); color:var(--surface); }
+  button.b.key { background:var(--fluo); }
+  button.b.key { color:#0c0e13; }
+  button.b.key:hover { background:#eee65a; }
+  button.b.dark { background:var(--text); color:var(--surface); }
+  button.b.dark:hover { background:#fff8ea; }
+  button.b.ghost { background:transparent; border-color:transparent; font-weight:600; }
+  button.b.ghost:hover:not(:disabled) { background:var(--well); border-color:var(--hair); }
+  button.b.icon { width:28px; padding:0; justify-content:center; font-size:15px; letter-spacing:0; }
+  button.b .car { font-size:8px; opacity:.7; }
+  button.b[aria-expanded=true] { background:var(--text); color:var(--surface); border-color:var(--text); }
+  button.b.ghost[aria-pressed=true] { border-color:var(--rule); }
+  button.b.ghost[aria-pressed=true]::before { content:""; width:6px; height:6px; background:var(--blu); }
+  button.b.icon svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; }
+
+  /* menus: a sheet of paper pinned under the button that opened it */
+  .menuwrap { position:relative; }
+  .menu { position:absolute; top:calc(100% + 7px); right:0; z-index:25; background:var(--surface);
+          border:1px solid var(--rule); box-shadow:4px 4px 0 rgba(0,0,0,.5); min-width:260px; padding:5px 0; }
+  .menu[hidden] { display:none; }
+  .menu .sec { padding:8px 14px 4px; }
+  .menu hr { border:0; border-top:1px solid var(--hair); margin:5px 0; }
+  .menu .it { display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 14px; width:100%;
+              text-align:left; border:0; background:transparent; padding:7px 14px; }
+  .menu .it:hover, .menu .it:focus-visible { background:var(--raise); outline:none; }
+  .menu .it b { font-size:12px; font-weight:600; }
+  .menu .it span { grid-column:1; font-size:11px; color:var(--dim); line-height:1.35; }
+  .menu .it kbd { grid-row:1; grid-column:2; }
+  .menu.presets { width:min(560px, calc(100vw - 24px)); padding:0; }
+  .menu.presets .sec { display:flex; align-items:baseline; justify-content:space-between;
+                       padding:11px 14px; border-bottom:1px solid var(--hair); }
+  .pgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:12px 14px 14px;
+           max-height:min(560px, calc(100dvh - 120px)); overflow:auto; }
+  .pcard { display:flex; flex-direction:column; gap:5px; border:0; background:transparent; padding:0; text-align:left; }
+  .pcard[hidden] { display:none; }
+  .pcard .th { aspect-ratio:1; background:var(--ground); border:1px solid var(--hair); display:grid; place-items:center;
+               overflow:hidden; line-height:0; }
+  .pcard .th svg { width:100%; height:100%; display:block; }
+  .pcard .th.wait::after { content:""; width:6px; height:6px; background:var(--blu); }
+  .pcard .th.void::after { content:"needs an image"; line-height:1.3; font-size:10px; color:var(--surface); padding:6px; text-align:center; }
+  .pcard b { font-size:11px; font-weight:600; line-height:1.25; }
+  .pcard:hover .th { outline:2px solid var(--text); outline-offset:-2px; }
+  .pcard:focus-visible { outline:none; }
+  .pcard:focus-visible .th { outline:2px solid var(--blu); outline-offset:-2px; }
+
+  /* ---- the easel ---------------------------------------------------------- */
+  main { display:grid; grid-template-columns:minmax(0,1fr) var(--panel); min-height:0; }
+  .stage { position:relative; min-height:0; min-width:0; overflow:hidden; }
+  .viewport { position:absolute; inset:0 0 36px 0; overflow:hidden; display:grid; place-items:center; cursor:grab; min-height:0; }
+  .viewport.dragging { cursor:grabbing; }
+  /* pinned by its middle, so a sheet larger than the window overflows evenly
+     on every side instead of hanging off the top left */
+  .viewport > * { position:absolute; left:50%; top:50%; }
+  .sheet { box-shadow:0 1px 0 rgba(0,0,0,.25), 0 10px 30px -12px rgba(0,0,0,.45); line-height:0; max-width:none;
+           transform-origin:center center; will-change:transform; }
+  .sheet svg { display:block; max-width:none; max-height:none; }
+
+  /* the easel's own bar: what the press reports on the left, how you are
+     looking at it on the right. Under the sheet, never on top of it. */
+  .tray { position:absolute; left:0; right:0; bottom:0; height:36px; display:flex; align-items:center; gap:14px; padding:0 10px 0 16px; min-width:0;
+          border-top:1px solid var(--hair); background:rgba(0,0,0,.22); }
+  .stats { display:flex; gap:14px; align-items:center; font-size:11px; color:var(--dim); white-space:nowrap;
+           overflow:hidden; min-width:0; }
+  .stats b { color:var(--text); font-weight:700; }
+  .busy { display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:600; color:var(--text);
+          font-stretch:112%; letter-spacing:.1em; text-transform:uppercase; opacity:0; transition:opacity .15s; flex:none; }
+  .busy::before { content:""; width:7px; height:7px; background:var(--blu); }
+  .busy.on { opacity:1; }
+  .tray .grow { flex:1; }
+  .zoom { display:flex; align-items:center; gap:2px; flex:none; }
+  .zoom .b { height:24px; }
+  .zoom .b.icon { width:24px; }
+  .zval { font-size:11px; font-weight:700; min-width:44px; text-align:center; color:var(--text); }
+  .zoom .div { width:1px; height:16px; background:var(--hair); margin:0 6px; }
+
+  /* the handles: a box round the body and a box round the word, laid over the
+     sheet and moved with it. Their chrome is divided by the zoom so a hairline
+     stays a hairline at 400%. */
+  .marks { transform-origin:center center; pointer-events:none; }
+  body.nomarks .marks { display:none; }
+  .marker { position:absolute; pointer-events:auto; cursor:move;
+            outline:calc(1px * var(--iz,1)) solid var(--blu); }
+  .marker.body { outline-style:dashed; outline-color:var(--silver); opacity:.7; }
+  .marker.body:hover, .marker.body.live { opacity:1; outline-color:var(--blu); }
+  .marker .tag { position:absolute; left:calc(-1px * var(--iz,1)); top:calc(-18px * var(--iz,1));
+                 background:var(--blu); color:var(--surface); white-space:nowrap;
+                 font-size:calc(9.5px * var(--iz,1)); line-height:1.6;
+                 padding:0 calc(5px * var(--iz,1)); font-stretch:112%; letter-spacing:.08em;
+                 text-transform:uppercase; pointer-events:none; opacity:0; transition:opacity .12s; }
+  .marker:hover .tag, .marker.live .tag, .marker.word .tag { opacity:1; }
+  .marker.body .tag { background:var(--silver); color:var(--night); }
+  .marker .h { position:absolute; right:calc(-5px * var(--iz,1)); bottom:calc(-5px * var(--iz,1));
+               width:calc(9px * var(--iz,1)); height:calc(9px * var(--iz,1));
+               background:var(--surface); outline:calc(1px * var(--iz,1)) solid var(--blu);
+               cursor:nwse-resize; }
+  /* the sheet sets line-height:0 for the SVG it usually holds — anything with
+     words in it has to say otherwise */
+  .stagefail { padding:20px; background:var(--surface); border:1px solid var(--rule);
+               max-width:52ch; line-height:1.5; }
+  .stagefail h3 { font-size:12px; margin-bottom:6px; }
+  .stagefail code { color:var(--blu); }
+  .stagefail .b { margin-top:9px; }
+  .invite { padding:34px 40px; background:var(--surface); border:2px dashed var(--rule);
+            max-width:46ch; text-align:center; cursor:pointer; line-height:1.5; }
+  .invite h3 { font-size:12px; font-stretch:118%; letter-spacing:.14em; text-transform:uppercase;
+               margin-bottom:8px; }
+  .invite p { margin:0 0 14px; color:var(--dim); }
+  .invite kbd { color:var(--text); }
+
+  .sheetnine { position:fixed; inset:0; background:rgba(20,20,16,.94); z-index:40; display:flex;
+               flex-direction:column; }
+  .sheetnine[hidden] { display:none; }
+  .ninebar { display:flex; align-items:center; gap:12px; padding:0 16px; height:var(--bar); color:var(--text);
+             border-bottom:1px solid #3a3a35; }
+  .ninebar h3 { font-size:12px; font-stretch:118%; letter-spacing:.14em; text-transform:uppercase; }
+  .ninebar .note { font-size:11px; color:#a3a39e; }
+  .ninebar .b { margin-left:auto; background:transparent; color:var(--text); border-color:#6b6b66; }
+  .ninebar .b:hover { background:#2e2e29 !important; }
+  .ninegrid { flex:1; overflow:auto; display:grid; gap:14px; padding:16px;
+              grid-template-columns:repeat(3,1fr); }
+  .ninecell { background:var(--ground); border:1px solid #3a3a35; display:grid; place-items:center;
+              padding:10px; cursor:pointer; min-height:150px; position:relative; }
+  .ninecell:hover, .ninecell:focus-visible { outline:2px solid var(--fluo); outline-offset:-2px; }
+  .ninecell svg { max-width:100%; max-height:26vh; width:auto; height:auto; display:block; }
+  .ninecell .tag { position:absolute; left:6px; bottom:5px; font-size:10px; color:#2a2a26;
+                   background:var(--fluo); padding:1px 5px; }
+  .ninecell .k { position:absolute; right:6px; top:5px; font-size:10px; font-weight:700; color:var(--surface);
+                 background:var(--text); padding:1px 5px; }
+
+  /* ---- the panel ----------------------------------------------------------
+     One section at a time, picked from an index at the top. The index is the
+     map of the whole plate: a mark beside a section says something in it has
+     been moved off its default, so nothing changed is ever out of sight. */
+  .panel { background:var(--surface); border-left:1px solid var(--rule); min-height:0;
+           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; min-width:0; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:10px 12px 0; }
+  .modes button { display:flex; align-items:center; justify-content:center; gap:7px; height:30px;
+                  border:1px solid var(--rule); background:var(--surface); font-size:11px; font-weight:600;
+                  font-stretch:112%; letter-spacing:.09em; text-transform:uppercase; }
+  .modes button:hover { background:var(--raise); }
+  .modes button[aria-pressed=true] { background:var(--text); color:var(--surface); }
+  .modes button kbd { background:transparent; border-color:currentColor; color:inherit; opacity:.55; }
+
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:10px 12px 0;
+          border:1px solid var(--rule); border-width:1px 0 0 1px; }
+  .tabs button { position:relative; min-width:0; display:flex; align-items:baseline; gap:6px; text-align:left; height:30px;
+                 padding:0 9px; border:0; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule);
+                 background:var(--surface); font-size:10.5px; font-weight:600; font-stretch:108%;
+                 letter-spacing:.07em; text-transform:uppercase; white-space:nowrap; overflow:hidden; line-height:30px; }
+  .tabs button .n { font-size:9.5px; color:var(--dimmer); letter-spacing:0; }
+  .tabs button:hover { background:var(--raise); }
+  .tabs button[aria-selected=true] { background:var(--text); color:var(--surface); }
+  .tabs button[aria-selected=true] .n { color:var(--red); }
+  .tabs button[hidden] { display:none; }
+  .tabs button.touched::after { content:""; position:absolute; top:6px; right:6px; width:5px; height:5px; background:var(--blu); }
+  .tabs button[aria-selected=true].touched::after { background:var(--fluo); }
+
+  .scroll { overflow-y:auto; min-height:0; overscroll-behavior:contain; }
+  section.grp[hidden], section.grp.off { display:none; }
+  section.grp > h2 { display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+                     padding:16px 14px 10px; font-size:13px; font-stretch:118%; letter-spacing:.12em; text-transform:uppercase; }
+  section.grp > h2 .n { font-size:10px; color:var(--dim); font-weight:600; letter-spacing:.06em; }
+  .fields { padding:0 14px 18px; display:flex; flex-direction:column; gap:2px; }
+
+  /* one control, one line: what it is, the hand on it, the number it reads */
+  .f { display:grid; grid-template-columns:minmax(84px, 34%) minmax(0,1fr) 70px; gap:4px 10px;
+       align-items:center; padding:5px 0; min-height:34px; border-bottom:1px solid var(--hair); }
+  .f:last-child { border-bottom:0; }
+  .f.hide { display:none; }
+  .f > label, .f > span:first-child { font-size:11.5px; font-weight:500; line-height:1.25; min-width:0; }
+  .f .val { display:block; font-size:10px; font-weight:600; color:var(--dimmer); margin-top:1px;
+            letter-spacing:.02em; }
+  .f .val:empty { display:none; }
+  .f .val.touched { color:var(--blu); }
+  .f .help { grid-column:1/-1; font-size:11px; line-height:1.42; color:var(--dim); max-width:60ch; padding-bottom:2px; }
+  body.nohelp .help { display:none; }
+  /* a control that is not a slider takes the whole of the right side */
+  .f > .span, .f > select, .f > .swatches, .f > .seedrow, .f > input[type=text],
+  .f > .xy, .f > .chk { grid-column:2 / -1; }
+  .f > .imgpick, .f > .hexrow, .f > .align { grid-column:1 / -1; }
+
+  input[type=text] { width:100%; background:var(--surface); border:1px solid var(--rule); padding:5px 7px; font-size:13px; font-weight:600; letter-spacing:.04em; }
+  input[type=text]:focus { outline:none; border-color:var(--blu); box-shadow:inset 0 0 0 1px var(--blu); }
+
+  /* a number is typed as often as it is dragged, so every slider has a field
+     beside it, and the label beside it is a dial you can pull sideways */
+  .numf { display:flex; align-items:center; gap:3px; background:var(--surface); height:26px;
+          border:1px solid var(--hair); padding:0 6px; min-width:0; }
+  .numf:hover { border-color:var(--rule); }
+  .numf:focus-within { border-color:var(--blu); box-shadow:inset 0 0 0 1px var(--blu); }
+  /* a number that has been moved off its default says so, quietly */
+  .numf.touched { box-shadow:inset 2px 0 0 var(--blu); }
+  .numf input { width:100%; min-width:24px; border:0; background:transparent; padding:0;
+                text-align:right; font-size:11.5px; font-weight:700; }
+  .numf input:focus { outline:none; }
+  .numf .u { color:var(--dimmer); font-size:10px; flex:none; }
+  .numf .ax { color:var(--dim); font-size:10.5px; font-weight:700; flex:none; width:9px;
+              cursor:ew-resize; user-select:none; }
+  .scrub { cursor:ew-resize; user-select:none; }
+  .scrub:hover { color:var(--blu); }
+  .xy { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .align { display:flex; align-items:center; gap:2px; flex-wrap:wrap; padding-top:2px; }
+  .align .lab { font-size:10px; color:var(--dim); font-stretch:118%; letter-spacing:.12em;
+                text-transform:uppercase; margin-right:auto; }
+  .align .gap { width:8px; }
+  .align button { width:26px; height:22px; padding:0; border:1px solid var(--hair);
+                  background:var(--surface); display:grid; place-items:center; }
+  .align button:hover { border-color:var(--rule); background:var(--fluo); }
+  .align button svg { width:12px; height:12px; fill:currentColor; display:block; }
+
+  /* the slider: a rule with the run so far drawn in ink */
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:22px; margin:0;
+                      background:transparent; cursor:ew-resize; --p:50%; }
+  input[type=range]::-webkit-slider-runnable-track { height:2px;
+    background:linear-gradient(to right, var(--text) var(--p), rgba(231,227,216,.18) var(--p)); }
+  input[type=range]::-moz-range-track { height:2px; background:rgba(231,227,216,.18); }
+  input[type=range]::-moz-range-progress { height:2px; background:var(--text); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:8px; height:16px; background:var(--text);
+    border:0; margin-top:-7px; transition:transform .08s; }
+  input[type=range]::-moz-range-thumb { width:8px; height:16px; background:var(--text); border:0; border-radius:0; }
+  input[type=range]:hover::-webkit-slider-thumb { transform:scaleX(1.35); }
+  input[type=range]:focus-visible { outline:none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { background:var(--blu); }
+  input[type=range]:focus-visible::-moz-range-thumb { background:var(--blu); }
+
+  select { width:100%; height:28px; background:var(--surface); border:1px solid var(--hair); padding:0 26px 0 8px;
+           font-size:11.5px; font-weight:600; -webkit-appearance:none; appearance:none;
+           background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+           background-size:4px 4px; background-repeat:no-repeat;
+           background-position:calc(100% - 13px) 12px, calc(100% - 9px) 12px; }
+  select:hover { border-color:var(--rule); }
+  select:focus { outline:none; border-color:var(--blu); box-shadow:inset 0 0 0 1px var(--blu); }
+  input[type=number] { width:100%; height:26px; background:var(--surface); border:1px solid var(--hair); padding:0 7px;
+                       font-size:11.5px; font-weight:700; }
+  input[type=number]:focus { outline:none; border-color:var(--blu); box-shadow:inset 0 0 0 1px var(--blu); }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+
+  .swatches { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; }
+  .swatches button, .swatches .well { height:24px; border:1px solid var(--rule);
+    padding:0; position:relative; display:block; min-width:0; }
+  .swatches button:hover, .swatches .well:hover { transform:translateY(-1px); }
+  .swatches [aria-pressed=true], .swatches .well[data-on=true] { box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--blu); z-index:1; }
+  .swatches .well { overflow:hidden; cursor:pointer;
+    background:conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }
+  .swatches .well input { position:absolute; inset:0; width:100%; height:100%;
+                          opacity:0; cursor:pointer; border:0; padding:0; }
+  .swatches .well .paint { position:absolute; inset:0; }
+  .hexrow { display:flex; align-items:center; gap:6px; }
+  .hexrow .chip { width:22px; height:22px; border:1px solid var(--rule); flex:none; }
+  .hexrow input { width:96px; height:24px; background:var(--surface); border:1px solid var(--rule);
+                  padding:0 6px; font-size:11.5px; font-weight:700; letter-spacing:.06em; }
+  .hexrow .note { font-size:10.5px; color:var(--dim); line-height:1.3; }
+  .sw-night{background:var(--night)}.sw-moon{background:var(--moon)}.sw-toner{background:var(--toner)}
+  .sw-red{background:var(--red)}.sw-acid{background:var(--acid)}.sw-silver{background:var(--silver)}.sw-grey{background:var(--grey)}
+  .sw-none{background:repeating-linear-gradient(45deg,#fff,#fff 3px,#cfcfcb 3px,#cfcfcb 6px)}
+  .sw-same{background:var(--raise);font-size:9px;font-weight:700;color:var(--dim);
+           font-stretch:112%;letter-spacing:.06em;text-transform:uppercase}
+
+  /* a switch is a small thing; it sits at the end of its line */
+  .chk { justify-self:end; display:flex; align-items:center; gap:8px; border:0; background:transparent; padding:2px 0;
+         font-size:10px; font-weight:600; color:var(--dim); font-stretch:112%; letter-spacing:.08em; text-transform:uppercase; }
+  .chk .box { order:2; position:relative; width:30px; height:16px; border:1px solid var(--rule);
+              background:var(--surface); flex:none; transition:background .12s; }
+  .chk .box::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; background:var(--text);
+                     transition:transform .12s; }
+  .chk[aria-pressed=true] { color:var(--text); }
+  .chk[aria-pressed=true] .box { background:var(--text); }
+  .chk[aria-pressed=true] .box::after { transform:translateX(14px); background:var(--fluo); }
+  .seedrow { display:flex; gap:4px; }
+  .seedrow input { flex:1; }
+  .seedrow .b { height:26px; width:30px; padding:0; justify-content:center; border-color:var(--hair); font-size:14px; letter-spacing:0; }
+
+  .imgpick { display:grid; grid-template-columns:64px 1fr; gap:10px;
+             border:1px solid var(--rule); background:var(--raise); padding:7px; }
+  .imgpick.none { grid-template-columns:1fr; border-style:dashed; border-width:1px;
+                  background:var(--well); padding:18px 14px; text-align:center; cursor:pointer; }
+  .imgpick.none:hover { background:var(--raise); }
+  .imgpick.none .th { display:none; }
+  .imgpick.none .meta { align-items:center; }
+  .imgpick.none .row { justify-content:center; }
+  .imgpick .th { width:64px; height:64px; background:var(--surface); border:1px solid var(--rule);
+                 display:grid; place-items:center; overflow:hidden; }
+  .imgpick .th img { max-width:100%; max-height:100%; display:block; }
+  .imgpick .meta { min-width:0; display:flex; flex-direction:column; gap:3px; justify-content:center; }
+  .imgpick .meta b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; }
+  .imgpick .meta .dim { color:var(--dim); font-size:11px; }
+  .imgpick .row { display:flex; gap:4px; }
+  .imgpick .row .b { height:24px; padding:0 8px; }
+  /* the library: NUOVE REF, by family, each with its licence */
+  .reflib { grid-column:1/-1; display:flex; flex-direction:column; gap:8px; }
+  .reflib .fam { display:flex; flex-direction:column; gap:4px; }
+  .reflib .fam > span { font-size:9.5px; font-weight:600; color:var(--dim); font-stretch:112%;
+                        letter-spacing:.1em; text-transform:uppercase; }
+  .reflib .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+  .reflib .grid button { aspect-ratio:1; padding:0; border:1px solid var(--hair); background:var(--raise);
+                         display:grid; place-items:center; overflow:hidden; position:relative; }
+  .reflib .grid button img { width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(1); }
+  .reflib .grid button:hover { border-color:var(--rule); }
+  .reflib .grid button[aria-pressed=true] { box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--blu); z-index:1; }
+  .reflib .grid button.pub::after { content:""; position:absolute; right:2px; top:2px; width:6px; height:6px;
+                                    border-radius:50%; background:var(--moon); box-shadow:0 0 0 1px var(--text); }
+  .reflib .info { font-size:11px; line-height:1.4; color:var(--dim); border-top:1px solid var(--hair); padding-top:6px; }
+  .reflib .info b { color:var(--text); font-weight:600; display:block; }
+  .reflib .info .lic { font-weight:700; color:var(--text); }
+  .reflib .info .lic.int { color:var(--red); }
+  .reflib .info a { color:inherit; }
+  .reflib .none { font-size:11px; color:var(--dim); }
+  .dropveil { position:fixed; inset:0; z-index:30; background:rgba(20,20,16,.72);
+              display:grid; place-items:center; }
+  .dropveil[hidden] { display:none; }
+  .dropveil div { border:3px dashed var(--fluo); color:var(--text); padding:34px 46px;
+                  font-size:12px; font-stretch:118%; letter-spacing:.14em; text-transform:uppercase; }
+
+  .pfoot { display:flex; align-items:center; gap:2px; padding:8px 12px; border-top:1px solid var(--rule); background:var(--surface); }
+  .pfoot .grow { flex:1; }
+  .pfoot .b { height:26px; padding:0 8px; letter-spacing:.06em; }
+
+  /* ---- the drawer: the code that prints this plate ----------------------- */
+  footer { background:#07080b; color:var(--text); border-top:1px solid var(--rule); }
+  .draw { display:flex; align-items:center; gap:12px; height:32px; padding:0 14px; cursor:pointer; user-select:none; }
+  .draw h3 { font-size:11px; font-stretch:118%; letter-spacing:.14em; text-transform:uppercase; }
+  .draw .note { font-size:11px; color:#8f8f8a; }
+  .draw .arrow { margin-left:auto; font-size:10px; }
+  .draw:hover .arrow { color:var(--fluo); }
+  pre { margin:0; padding:2px 14px 15px; max-height:34vh; overflow:auto; font-family:var(--sans);
+        font-size:12px; line-height:1.62; white-space:pre; color:#e9e9e5; }
+  pre b { color:var(--fluo); font-weight:600; }
+  pre i { color:#8f8f8a; font-style:normal; }
+  footer.shut pre { display:none; }
+  .toast { position:fixed; left:50%; bottom:84px; transform:translate(-50%, 6px); background:#07080b;
+           color:var(--text); border-left:4px solid var(--fluo); padding:8px 14px; font-size:11px; z-index:50;
+           font-weight:600; font-stretch:112%; letter-spacing:.09em; text-transform:uppercase;
+           opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; }
+  .toast.on { opacity:1; transform:translate(-50%, 0); }
+  /* fluid: every state change eases instead of snapping */
+  button.b, .modes button, .tabs button, .menu .it, .align button, .numf, select,
+  input[type=text], .swatches button, .swatches .well, .imgpick, nav a, .pcard .th, .ninecell {
+    transition:background-color .16s ease, color .16s ease, border-color .16s ease,
+               box-shadow .16s ease, outline-color .16s ease, transform .16s ease; }
+  .menu:not([hidden]) { animation:menuin .16s cubic-bezier(.2,.7,.3,1); }
+  @keyframes menuin { from { opacity:0; transform:translateY(-4px); } }
+  section.grp:not(.off) { animation:secin .2s ease; }
+  @keyframes secin { from { opacity:0; transform:translateY(3px); } }
+  .sheetnine:not([hidden]) { animation:fadein .18s ease; }
+  .ninecell { animation:fadein .25s ease both; }
+  @keyframes fadein { from { opacity:0; } }
+  .scroll { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce) {
+    .toast, .busy, .chk .box::after, button.b, .tabs button, .menu .it { transition:none; }
+    .menu, section.grp, .sheetnine, .ninecell { animation:none !important; } }
+
+  /* a short laptop: give the sheet back the height the drawer would take */
+  @media (max-height:760px) { pre { max-height:26vh; } }
+  @media (max-width:1180px) { .brand h1 { display:none; } .doc input.nom { width:110px; } .hide-md { display:none; } }
+  @media (max-width:900px) {
+    body { height:auto; min-height:100dvh; overflow:auto; grid-template-rows:auto auto auto; }
+    header { flex-wrap:wrap; }
+    .spacer { display:none; }
+    .acts.make { border-top:1px solid var(--hair); width:100%; padding:7px 10px; order:5; }
+    .acts.make .grow { flex:1; }
+    .acts.out { border-left:0; margin-left:auto; }
+    main { grid-template-columns:minmax(0,1fr); }
+    .stage { height:62vh; }
+    .panel { border-left:0; border-top:1px solid var(--rule); display:block; }
+    .scroll { overflow:visible; }
+    .ninegrid { grid-template-columns:repeat(2,1fr); }
+    .pgrid { grid-template-columns:repeat(3,1fr); }
+    .menu.presets { position:fixed; left:12px; right:12px; top:96px; width:auto; }
+  }
+  @media (max-width:520px) {
+    nav, .hist, .zoom .div, #handles { display:none; }
+    .pgrid { grid-template-columns:repeat(2,1fr); }
+    .stats span:nth-child(n+3) { display:none; }
+  }
+  option { background:#12141a; color:#e7e3d8; }
+  .moonnow { display:flex; align-items:center; gap:8px; padding:0 12px; border:0; border-left:1px solid var(--hair); background:transparent;
+             font-size:10.5px; font-weight:600; font-stretch:112%; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+  .moonnow:hover { color:var(--text); }
+  .moonnow svg { width:16px; height:16px; display:block; }
+  .ninegrid.eight { grid-template-columns:repeat(4,1fr); }
+</style>
+
+<header>
+  <div class="brand"><span class="dot"></span><h1>Moonlight Atelier</h1></div>
+  <nav>
+    <a href="index.html" aria-current="page">Atelier</a>
+    <a href="../plates/index.html" id="navPlates">Plates</a>
+  </nav>
+  <div class="doc">
+    <span class="no" aria-hidden="true">№</span>
+    <input class="num" id="num" value="32" inputmode="numeric" aria-label="plate number" title="plate number — names the file">
+    <input class="nom" id="nom" value="untitled" aria-label="plate name" title="plate name — names the file">
+  </div>
+  <div class="hist">
+    <button class="b ghost icon" id="undo" title="undo (⌘Z)" aria-label="undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="b ghost icon" id="redo" title="redo (⇧⌘Z)" aria-label="redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 13.5 7 10 10.5"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
+  </div>
+  <button class="moonnow" id="moonnow" type="button" title="tonight's moon — click to lay it on the body"><svg viewBox="0 0 16 16" aria-hidden="true" id="moonglyph"></svg><span id="moonnowt">—</span></button>
+  <div class="spacer"></div>
+  <div class="acts make">
+    <div class="menuwrap">
+      <button class="b" id="presetsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="presetsMenu"
+              title="start from a plate that exists">Presets <span class="car">▼</span></button>
+      <div class="menu presets" id="presetsMenu" hidden>
+        <div class="sec"><span class="eyebrow">Start from a plate or a reference</span><span class="eyebrow" id="presetsNote"></span></div>
+        <div class="pgrid" id="presets"></div>
+      </div>
+    </div>
+    <button class="b" id="nine" title="a lunation: eight pulls at random, pick one (L)">Lunation <kbd class="hide-md">L</kbd></button>
+    <span class="grow"></span>
+    <button class="b key" id="roll" title="pull one plate at random (P)">Pull <kbd class="hide-md">P</kbd></button>
+  </div>
+  <div class="acts out">
+    <div class="menuwrap">
+      <button class="b dark" id="exportBtn" aria-haspopup="true" aria-expanded="false" aria-controls="exportMenu">Export <span class="car">▼</span></button>
+      <div class="menu" id="exportMenu" role="menu" hidden>
+        <div class="sec"><span class="eyebrow">The plate</span></div>
+        <button class="it" role="menuitem" id="save"><b>SVG</b><kbd>S</kbd><span>vector, the plate as printed</span></button>
+        <button class="it" role="menuitem" id="png"><b>PNG</b><span>a 2× raster, for anywhere SVG is not welcome</span></button>
+        <button class="it" role="menuitem" id="copycode"><b>Copy code</b><kbd>C</kbd><span>the script that rebuilds this plate</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="viewport" id="viewport">
+      <div class="sheet" id="sheet"></div>
+      <div class="marks" id="marks"></div>
+    </div>
+    <div class="tray">
+      <div class="stats">
+        <span><b id="sdim">—</b> px</span><span><b id="sdots">—</b> dots</span>
+        <span><b id="skb">—</b> kb</span><span><b id="sms">—</b> ms</span>
+      </div>
+      <span class="busy" id="busy">printing</span>
+      <span class="grow"></span>
+      <div class="zoom">
+        <button class="b ghost" id="handles" aria-pressed="true"
+                title="show the boxes round the body and the word — drag them to place them">Boxes</button>
+        <span class="div"></span>
+        <button class="b ghost icon" id="zout" title="zoom out" aria-label="zoom out">−</button>
+        <span class="zval" id="zval">100%</span>
+        <button class="b ghost icon" id="zin" title="zoom in" aria-label="zoom in">+</button>
+        <button class="b ghost" id="zfit" title="fit the sheet (0)">Fit</button>
+      </div>
+    </div>
+  </div>
+  <aside class="panel" id="panelwrap">
+    <div class="modes" id="modes" role="group" aria-label="what the plate is made from">
+      <button type="button" data-mode="body" aria-pressed="true">Body</button>
+      <button type="button" data-mode="image" aria-pressed="false">Reference <kbd>I</kbd></button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="sections of the plate"></div>
+    <div class="scroll" id="panel"></div>
+    <div class="pfoot">
+      <button class="b ghost" id="explain" aria-pressed="false" title="show what each control does">Notes</button>
+      <span class="grow"></span>
+      <button class="b ghost" id="resetTab" title="put this section back to its defaults">Reset section</button>
+      <button class="b ghost" id="reset" title="back to the default plate">Reset all</button>
+    </div>
+  </aside>
+</main>
+
+<footer id="footer" class="shut">
+  <div class="draw" id="draw" role="button" tabindex="0" aria-controls="code">
+    <h3>Code</h3><span class="note">the script that prints this plate</span>
+    <span class="arrow" id="arrow">▲</span>
+  </div>
+  <pre id="code"></pre>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dropveil" id="dropveil" hidden><div>drop the image</div></div>
+<input type="file" id="imgfile" accept="image/*" hidden>
+<div class="sheetnine" id="nineview" hidden>
+  <div class="ninebar">
+    <h3>A lunation</h3><span class="note">eight pulls, one per phase · click one to take it, or press 1–8</span>
+    <button class="b" id="nineagain">Another lunation</button>
+    <button class="b" id="nineclose" style="margin-left:0">Close <kbd>Esc</kbd></button>
+  </div>
+  <div class="ninegrid" id="ninegrid"></div>
+</div>
+
+<script src="refs.js"></script>
+<script src="_bundle.js"></script>
+<!-- the press worker. A served site has _worker.js beside it; the single-file
+     build carries the whole thing in here and starts it from a blob. -->
+<script id="press-worker" type="text/plain"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MOONLIGHT;
+  if (!M) {
+    document.body.innerHTML = '<div style="padding:40px;font:14px/1.5 sans-serif;color:#e7e3d8;background:#12141a;height:100vh">'
+      + "<b>This is the source of the atelier, not the atelier.</b><br>Open <code>docs/index.html</code> "
+      + "(run <code>npm run atelier</code> first if it is not there).</div>";
+    return;
+  }
+  var REFDATA = window.MOONLIGHT_REFS || {};
+  var KEY = "moonlight-atelier-v1", KIMG = "moonlight-atelier-image";
+  var state = Object.assign({}, M.DEFAULTS, { name: "untitled" });
+  try { var kept = localStorage.getItem(KEY); if (kept) state = Object.assign(state, JSON.parse(kept)); } catch (e) {}
+  /* the image the press currently holds. A photograph is not a plate setting:
+     it stays out of the state, out of the undo stack and out of the emitted
+     code, and is kept beside them under its own key. */
+  var HELD = { url: "", name: "", w: 0, h: 0, ref: "" };
+
+  /* starting points: one per family of body, each taken off a plate that
+     exists or off a reference it was drawn from; the last ones are the
+     library itself, through the press */
+  var PRESETS = [
+    ["figura 28", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"figura", size:560, px:40, py:40,
+      t:0.36, pitch:4, falloff:6, dspread:0.54, grain:0.18 }],
+    ["sigla", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"sigla", mode:"plein", size:480, px:80, py:80 }],
+    ["segno", { format:"paysage", bg:"moon", ink:"red", fInk:"toner", sym:"segno", size:1100, px:-160, py:-30,
+      pitch:4, falloff:6, angle:75 }],
+    ["moon 01", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"luna", lit:0.3, size:520, px:60, py:60,
+      pitch:4.4, falloff:7 }],
+    ["balance 02", { format:"carre", bg:"night", ink:"silver", fInk:"silver", sym:"saldo", hours:-3, size:520, px:60, py:60,
+      mode:"inciso", guide:"concentric", epitch:4.2, eweight:3.4 }],
+    ["the month", { format:"carre760", bg:"night", ink:"moon", fInk:"moon", sym:"mese", size:700, px:30, py:30,
+      mode:"plein", fHours:true }],
+    ["decimal 1798", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"decimale", dhour:3.3, size:520, px:60, py:60,
+      mode:"inciso", guide:"parallel", eangle:30, epitch:3.6, eweight:3 }],
+    ["five days 1929", { format:"carre", bg:"moon", ink:"red", fInk:"toner", sym:"cinque", rest:2, size:520, px:60, py:60,
+      mode:"plein" }],
+    ["eight hours 1912", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"otto", share:2, size:520, px:60, py:60,
+      pitch:5, falloff:5, plate2:"registre", p2ink:"red", p2dx:-8, p2dy:6 }],
+    ["hecate", { format:"paysage", bg:"night", ink:"moon", fInk:"moon", sym:"ecate", lit:0.32, size:760, px:70, py:-60,
+      pitch:4.2, falloff:6 }],
+    ["aion", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"aion", sign:3, lit:0.6, size:560, px:40, py:40,
+      mode:"inciso", guide:"wave", epitch:4, eweight:3.2, eamp:2.5 }],
+    ["tide clock", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"marea", phase:0.3, size:520, px:60, py:60,
+      mode:"inciso", guide:"wave", epitch:3.6, eweight:3, eangle:0, eamp:3 }],
+    ["astrolabe", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"astrolabio", turn:0.12, size:560, px:40, py:40,
+      mode:"plein" }],
+    ["time card", { format:"ticket", bg:"moon", ink:"toner", fInk:"toner", sym:"cartellino", worked:17, seed:7,
+      size:620, px:-22, py:140, mode:"plein" }],
+    ["clepsydra · CC0", { sym:"image", imgRef:"clepsydra", format:"carre", bg:"moon", ink:"toner", fInk:"toner",
+      size:600, px:20, py:20, pitch:5, angle:15, dspread:0.6, grain:0.2, imgLo:0.1, imgHi:0.66 }],
+    ["calendar 1929 · PD", { sym:"image", imgRef:"soviet-calendar", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
+      size:860, px:20, py:-110, pitch:4.4, plate2:"separation", p2ink:"red", p2from:0.45 }],
+    ["eight hours · PD", { sym:"image", imgRef:"eight-hour-day", format:"carre", bg:"red", ink:"night", fInk:"night",
+      size:600, px:20, py:20, pitch:4.4, imgLo:0.2, imgHi:0.6 }],
+    ["hecate · PD", { sym:"image", imgRef:"hecate", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
+      size:640, px:0, py:0, pitch:5.4, angle:75, dspread:0.6 }],
+    ["aion · PD", { sym:"image", imgRef:"aion", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
+      size:640, px:0, py:0, pitch:6, imgLo:0.04, imgHi:0.52, plate2:"registre", p2ink:"red", p2dx:-6, p2dy:4 }],
+    ["commune 1871 · PD", { sym:"image", imgRef:"paris-commune", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
+      size:900, px:0, py:-130, pitch:5.4, dspread:0.66, grain:0.26 }]
+  ];
+
+  var panel = document.getElementById("panel"), rows = {}, groups = [], picker = null, lib = null;
+  function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  /* ---- the controls ----------------------------------------------------
+   * A control is read as often as it is pulled, so every number has a field
+   * you can type into beside the slider, and its label is a dial: drag it
+   * sideways. A position is one control and not two — X and Y together, the
+   * buttons that sit a thing against an edge or in the middle, and a box on
+   * the sheet you can take hold of. And every ink has the house table with a
+   * well beside it, for a colour the table does not hold.
+   */
+  function decimals(step) { var t = String(step); return t.indexOf(".") > 0 ? t.split(".")[1].length : 0; }
+  function fix(f, v) { return Number(Math.max(f.min, Math.min(f.max, v)).toFixed(decimals(f.step))); }
+  /* the field is text and not <input type=number> on purpose: a browser set
+     to a comma locale writes 0,12 into a field that means 0.12, and then
+     refuses the dot when you type it back. This reads either, prints the dot,
+     and steps on the arrow keys the way a number field would. */
+  function readNum(t) { return parseFloat(String(t).replace(",", ".")); }
+  function setNum(inp, v, f) {
+    if (readNum(inp.value) !== +v) inp.value = v;
+    inp.parentNode.classList.toggle("touched", +v !== +f.def);
+  }
+  function numField(f, id, axis) {
+    var wrap = el("div", "numf");
+    if (axis) { var ax = el("span", "ax", axis); wrap.appendChild(ax); scrub(ax, f, id); }
+    var inp = el("input"); inp.type = "text"; inp.id = "c_" + id;
+    inp.inputMode = "decimal"; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.setAttribute("role", "spinbutton");
+    inp.setAttribute("aria-valuemin", f.min); inp.setAttribute("aria-valuemax", f.max);
+    inp.setAttribute("aria-label", f.label + (axis ? " " + axis : ""));
+    inp.oninput = function () {
+      var v = readNum(inp.value);
+      if (isFinite(v) && v >= f.min && v <= f.max) set(id, Number(v.toFixed(decimals(f.step))), true);
+    };
+    inp.onchange = function () {
+      var v = readNum(inp.value);
+      if (!isFinite(v)) return sync();
+      set(id, fix(f, v), false);
+      inp.value = state[id];             /* however it was typed, it reads back as one */
+    };
+    inp.onkeydown = function (e) {
+      var up = e.key === "ArrowUp", down = e.key === "ArrowDown";
+      if (!up && !down) return;
+      e.preventDefault();
+      var by = f.step * (e.shiftKey ? 10 : 1);
+      set(id, fix(f, (+state[id]) + (up ? by : -by)), false);
+    };
+    wrap.appendChild(inp);
+    if (f.unit) wrap.appendChild(el("span", "u", f.unit));
+    return { wrap: wrap, input: inp };
+  }
+  /* the label as a dial — two pixels to the step, ten times that with shift */
+  function scrub(handle, f, id) {
+    handle.classList.add("scrub");
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      var x0 = e.clientX, v0 = +state[id], moved = false;
+      handle.setPointerCapture(e.pointerId);
+      function move(ev) {
+        var dx = ev.clientX - x0;
+        if (!moved) { if (Math.abs(dx) < 2) return; moved = true; remember(null); }
+        set(id, fix(f, v0 + Math.round(dx / 2) * f.step * (ev.shiftKey ? 10 : 1)), true);
+      }
+      function up() {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("pointercancel", up);
+        if (moved) { sync(); render(false); }
+      }
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("pointercancel", up);
+    });
+  }
+  var ICON = {
+    l: '<svg viewBox="0 0 12 12"><rect x="0" y="0" width="1.3" height="12"/><rect x="3" y="2" width="8" height="3"/><rect x="3" y="7" width="5" height="3"/></svg>',
+    cx: '<svg viewBox="0 0 12 12"><rect x="5.35" y="0" width="1.3" height="12"/><rect x="2" y="2" width="8" height="3"/><rect x="3.5" y="7" width="5" height="3"/></svg>',
+    r: '<svg viewBox="0 0 12 12"><rect x="10.7" y="0" width="1.3" height="12"/><rect x="1" y="2" width="8" height="3"/><rect x="4" y="7" width="5" height="3"/></svg>',
+    t: '<svg viewBox="0 0 12 12"><rect x="0" y="0" width="12" height="1.3"/><rect x="2" y="3" width="3" height="8"/><rect x="7" y="3" width="3" height="5"/></svg>',
+    cy: '<svg viewBox="0 0 12 12"><rect x="0" y="5.35" width="12" height="1.3"/><rect x="2" y="2" width="3" height="8"/><rect x="7" y="3.5" width="3" height="5"/></svg>',
+    b: '<svg viewBox="0 0 12 12"><rect x="0" y="10.7" width="12" height="1.3"/><rect x="2" y="1" width="3" height="8"/><rect x="7" y="4" width="3" height="5"/></svg>'
+  };
+  var ALIGN = [["l", "to the left edge"], ["cx", "across the middle"], ["r", "to the right edge"],
+               ["|", ""], ["t", "to the top edge"], ["cy", "down the middle"], ["b", "to the foot"]];
+  function alignRow(kind) {
+    var wrap = el("div", "align");
+    wrap.appendChild(el("span", "lab", "align"));
+    ALIGN.forEach(function (a) {
+      if (a[0] === "|") return wrap.appendChild(el("span", "gap"));
+      var b = el("button"); b.type = "button";
+      b.title = "sit the " + kind + " " + a[1] + " of the sheet";
+      b.setAttribute("aria-label", b.title);
+      b.innerHTML = ICON[a[0]];
+      b.onclick = function () { align(kind, a[0]); };
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+  /* x and y, side by side, with the sheet to align against */
+  function pairRow(box, fx, fy) {
+    var row = el("div", "f");
+    var lab = el("span", null, fx.label); lab.id = "l_" + fx.id;
+    row.appendChild(lab);
+    var grid = el("div", "xy");
+    var X = numField(fx, fx.id, "X"), Y = numField(fy, fy.id, "Y");
+    grid.appendChild(X.wrap); grid.appendChild(Y.wrap);
+    row.appendChild(grid);
+    if (fx.box) row.appendChild(alignRow(fx.box));
+    if (fx.help) row.appendChild(el("span", "help", fx.help));
+    box.appendChild(row);
+    rows[fx.id] = { row: row, input: X.input, val: null, f: fx, paint: function (v) {
+      setNum(X.input, v, fx);
+    } };
+    rows[fy.id] = { row: row, input: Y.input, val: null, f: fy, paint: function (v) {
+      setNum(Y.input, v, fy);
+    } };
+  }
+
+  /* the index: one tab per section, numbered the way the plates are */
+  var tabsEl = document.getElementById("tabs"), activeTab = "corps";
+  try { activeTab = localStorage.getItem(KEY + ":tab") || activeTab; } catch (e) {}
+  M.PARAMS.forEach(function (grp, gi) {
+    var no = (gi < 9 ? "0" : "") + (gi + 1);
+    var sec = el("section", "grp");
+    sec.id = "sec_" + grp.id;
+    sec.setAttribute("role", "tabpanel");
+    var h = el("h2");
+    var gl = el("span", null, grp.label);
+    h.appendChild(gl); h.appendChild(el("span", "n", no + " / " + M.PARAMS.length));
+    var box = el("div", "fields");
+    sec.appendChild(h); sec.appendChild(box); panel.appendChild(sec);
+    var tab = el("button"); tab.type = "button";
+    tab.setAttribute("role", "tab"); tab.setAttribute("aria-controls", sec.id);
+    var tn = el("span", "n", no), tl = el("span", null, grp.label);
+    tab.appendChild(tn); tab.appendChild(tl);
+    tab.onclick = function () { showTab(grp.id); };
+    tabsEl.appendChild(tab);
+    groups.push({ sec: sec, grp: grp, label: gl, tab: tab, tabLabel: tl });
+
+    var byId = {}, drawn = {};
+    grp.fields.forEach(function (f) { byId[f.id] = f; });
+
+    grp.fields.forEach(function (f) {
+      if (drawn[f.id]) return;
+      if (f.axis === "x" && f.pair && byId[f.pair]) {
+        drawn[f.pair] = true;
+        return pairRow(box, f, byId[f.pair]);
+      }
+      var row = el("div", "f");
+      /* a label points at a control or at nothing. Swatches, switches and the
+         image card are built out of buttons and have no id to point at, so
+         they are labelled by reference rather than linked. */
+      var linked = f.type === "range" || f.type === "select"
+                || f.type === "text" || f.type === "seed";
+      var lab = el(linked ? "label" : "span", null, f.label);
+      if (linked) { lab.htmlFor = "c_" + f.id; } else { lab.id = "l_" + f.id; }
+      var val = el("span", "val");
+      row.appendChild(lab);
+      var input, paint;
+
+      if (f.type === "range") {
+        /* label, slider, number — one line, read left to right */
+        var nf = numField(f, f.id);
+        scrub(lab, f, f.id);
+        var sl = el("input"); sl.type = "range";
+        sl.min = f.min; sl.max = f.max; sl.step = f.step;
+        sl.tabIndex = -1; sl.setAttribute("aria-hidden", "true");
+        sl.oninput = function () { set(f.id, parseFloat(sl.value), true); };
+        sl.onchange = function () { set(f.id, parseFloat(sl.value), false); };
+        row.appendChild(sl);
+        row.appendChild(nf.wrap);
+        input = nf.input;
+        paint = function (v) {
+          sl.value = v;
+          sl.style.setProperty("--p", ((v - f.min) / (f.max - f.min) * 100) + "%");
+          setNum(nf.input, v, f);
+        };
+      } else if (f.type === "select") {
+        lab.appendChild(val);
+        input = el("select"); input.id = "c_" + f.id; input.className = "wide";
+        f.options.forEach(function (o) { var op = el("option", null, o.label); op.value = o.v; input.appendChild(op); });
+        input.onchange = function () { set(f.id, input.value, false); };
+        row.appendChild(input);
+        paint = function (v) {
+          /* an option can carry the same `when` a whole row does — a separation
+             is a thing to do to a photograph and to nothing else. If the one
+             that is chosen has just gone away, fall back to the default. */
+          var held = true;
+          f.options.forEach(function (o, i) {
+            var on = M.visible(o, state);
+            input.options[i].hidden = !on;
+            input.options[i].disabled = !on;
+            if (o.v === v && !on) held = false;
+          });
+          if (!held) v = state[f.id] = f.def;
+          input.value = v; val.textContent = "";
+        };
+      } else if (f.type === "ink") {
+        lab.appendChild(val);
+        input = el("div", "swatches");
+        input.setAttribute("role", "group");
+        input.setAttribute("aria-labelledby", "l_" + f.id);
+        f.options.forEach(function (o) {
+          var b = el("button", "sw-" + o, o === "same" ? "same" : null); b.type = "button";
+          b.title = o === "same" ? "the ink of the pass it goes through" : o;
+          b.setAttribute("aria-label", f.label + ": " + o);
+          b.onclick = function () { set(f.id, o, false); };
+          input.appendChild(b);
+        });
+        /* the well: a colour the table does not hold */
+        var well = el("label", "well");
+        well.title = "mix a colour of your own";
+        var chip = el("span", "paint"), pick = el("input");
+        pick.type = "color";
+        pick.setAttribute("aria-label", f.label + ": a colour of your own");
+        pick.oninput = function () { set(f.id, pick.value, true); };
+        pick.onchange = function () { set(f.id, pick.value, false); };
+        well.appendChild(chip); well.appendChild(pick);
+        input.appendChild(well);
+        row.appendChild(input);
+        /* and the same colour spelled out, so it can be typed or read off */
+        var hexrow = el("div", "hexrow");
+        var swatch = el("span", "chip"), hin = el("input");
+        hin.type = "text"; hin.spellcheck = false;
+        hin.setAttribute("aria-label", f.label + " as a hex colour");
+        hin.onchange = function () {
+          var v = hin.value.trim();
+          if (v && v.charAt(0) !== "#") v = "#" + v;
+          if (M.isInk(v)) return set(f.id, v.toLowerCase(), false);
+          toast("that is not a colour \u2014 write it as #1a2b3c"); sync();
+        };
+        hexrow.appendChild(swatch); hexrow.appendChild(hin);
+        hexrow.appendChild(el("span", "note", "a fourth ink is a pass nobody paid for"));
+        row.appendChild(hexrow);
+        paint = function (v) {
+          var named = f.options.indexOf(v) >= 0;
+          f.options.forEach(function (o, i) {
+            input.children[i].setAttribute("aria-pressed", o === v ? "true" : "false");
+          });
+          well.setAttribute("data-on", named ? "false" : "true");
+          chip.style.display = named ? "none" : "block";
+          if (!named) {
+            chip.style.background = v; swatch.style.background = v;
+            var six = v.length === 4 ? "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3] : v;
+            if (pick.value !== six) pick.value = six;
+            if (hin.value.toLowerCase() !== String(v).toLowerCase()) hin.value = v;
+          }
+          hexrow.style.display = named ? "none" : "flex";
+          val.textContent = named ? v : v;
+        };
+      } else if (f.type === "bool") {
+        lab.appendChild(val);
+        input = el("button", "chk"); input.type = "button";
+        input.setAttribute("aria-labelledby", "l_" + f.id);
+        input.appendChild(el("span", "box"));
+        input.appendChild(el("span", "state", state[f.id] ? "on" : "off"));
+        input.onclick = function () { set(f.id, !state[f.id], false); };
+        row.appendChild(input);
+        paint = function (v) {
+          input.setAttribute("aria-pressed", v ? "true" : "false");
+          input.children[1].textContent = v ? "on" : "off"; val.textContent = "";
+        };
+      } else if (f.type === "text") {
+        lab.appendChild(val);
+        input = el("input"); input.type = "text"; input.id = "c_" + f.id; input.className = "wide";
+        input.oninput = function () { set(f.id, input.value, true); };
+        input.onchange = function () { set(f.id, input.value, false); };
+        row.appendChild(input);
+        paint = function (v) {            /* leave the caret alone while typing */
+          if (input.value !== v) input.value = v;
+          var n = String(v).length;
+          val.textContent = n + (n === 1 ? " letter" : " letters");
+        };
+      } else if (f.type === "ref") {
+        /* the library: NUOVE REF by family, the licence beside every image.
+           A dot marks the ones that can go into public work. */
+        lab.appendChild(val);
+        input = el("div", "reflib");
+        var libBtns = {};
+        var have = (M.REFS || []).filter(function (r) { return REFDATA[r.slug]; });
+        if (!have.length) {
+          input.appendChild(el("span", "none",
+            "The library travels in refs.js beside this page: run npm run atelier to write it."));
+        }
+        var fams = [];
+        have.forEach(function (r) { if (fams.indexOf(r.family) < 0) fams.push(r.family); });
+        fams.forEach(function (fam) {
+          var fbox = el("div", "fam");
+          fbox.appendChild(el("span", null, fam));
+          var grid = el("div", "grid");
+          have.filter(function (r) { return r.family === fam; }).forEach(function (r) {
+            var b = el("button", r.public ? "pub" : null); b.type = "button";
+            b.title = r.title + " — " + r.licence + (r.public ? "" : " · research only");
+            b.setAttribute("aria-label", r.title);
+            var im = el("img"); im.alt = ""; im.loading = "lazy"; im.src = REFDATA[r.slug];
+            b.appendChild(im);
+            b.onclick = function () { loadRef(r.slug); };
+            grid.appendChild(b);
+            libBtns[r.slug] = b;
+          });
+          fbox.appendChild(grid);
+          input.appendChild(fbox);
+        });
+        var info = el("div", "info");
+        input.appendChild(info);
+        row.appendChild(input);
+        lib = { btns: libBtns, info: info };
+        paint = function () { val.textContent = ""; };
+      } else if (f.type === "image") {
+        lab.appendChild(val);
+        input = el("div", "imgpick none");
+        input.setAttribute("role", "group");
+        input.setAttribute("aria-labelledby", "l_" + f.id);
+        var th = el("div", "th"), thumb = el("img");
+        thumb.alt = ""; th.appendChild(thumb);
+        var meta = el("div", "meta"), nm = el("b", null, "No image yet");
+        var dm = el("span", "dim", "drop one here, paste it, or choose a file");
+        var rw = el("div", "row");
+        var bChoose = el("button", "b", "Choose\u2026"); bChoose.type = "button";
+        bChoose.onclick = function (e) { e.stopPropagation(); openPicker(); };
+        var bFit = el("button", "b ghost", "Fit"); bFit.type = "button";
+        bFit.title = "sit the image square in the middle of the sheet";
+        bFit.onclick = function (e) {
+          e.stopPropagation(); remember(null); fitBox(); sync(); render(false);
+        };
+        var bClear = el("button", "b ghost", "Remove"); bClear.type = "button";
+        bClear.onclick = function (e) { e.stopPropagation(); forgetImage(); };
+        rw.appendChild(bChoose); rw.appendChild(bFit); rw.appendChild(bClear);
+        meta.appendChild(nm); meta.appendChild(dm); meta.appendChild(rw);
+        input.appendChild(th); input.appendChild(meta);
+        input.onclick = function () { if (!HELD.url) openPicker(); };
+        row.appendChild(input);
+        picker = { card: input, th: th, img: thumb, name: nm, dim: dm, fit: bFit, clear: bClear };
+        paint = function () { val.textContent = ""; };
+      } else if (f.type === "seed") {
+        lab.appendChild(val);
+        input = el("div", "seedrow");
+        var num = el("input"); num.type = "number"; num.id = "c_" + f.id;
+        num.onchange = function () { set(f.id, parseInt(num.value, 10) || 1, false); };
+        var re = el("button", "b ghost", "\u21bb"); re.type = "button"; re.title = "grow another one";
+        re.setAttribute("aria-label", "roll another " + f.label);
+        re.onclick = function () { set(f.id, Math.floor(Math.random() * 900) + 3, false); };
+        input.appendChild(num); input.appendChild(re); row.appendChild(input);
+        input = num;
+        paint = function (v) { num.value = v; val.textContent = ""; };
+      }
+      if (f.help) { var hp = el("span", "help", f.help); row.appendChild(hp); }
+      box.appendChild(row);
+      rows[f.id] = { row: row, input: input, val: val, f: f, paint: paint };
+    });
+  });
+
+  /* the presets are shown as what they print, not as their names: each card
+     is pulled once, small, the first time the menu is opened */
+  var pbox = document.getElementById("presets"), pbuttons = [];
+  PRESETS.forEach(function (p) {
+    var b = el("button", "pcard"); b.type = "button";
+    var th = el("span", "th wait");
+    b.appendChild(th); b.appendChild(el("b", null, p[0]));
+    pbuttons.push({ b: b, th: th, st: p[1], image: p[1].sym === "image", drawn: null });
+    if (p[1].imgRef && !REFDATA[p[1].imgRef]) b.hidden = true;
+    b.onclick = function () {
+      remember(null);
+      state = Object.assign({}, M.DEFAULTS, p[1],
+        { num: state.num, name: p[0].replace(/ \d+$/, "").replace(/[^a-z]+/gi, "-").toLowerCase() });
+      closeMenus();
+      if (state.sym === "image" && state.imgRef && REFDATA[state.imgRef]) {
+        if (HELD.ref !== state.imgRef) { sync(); return loadRef(state.imgRef, true); }
+      } else if (state.sym === "image" && HELD.url) state.imgName = HELD.name;
+      sync(); render(false);
+      if (state.sym === "image" && !HELD.url) openPicker();
+      toast(p[0]);
+    };
+    pbox.appendChild(b);
+  });
+  function drawPresets() {
+    var todo = pbuttons.filter(function (p) {
+      return !p.b.hidden && p.drawn !== (p.image ? (p.st.imgRef || HELD.url) : "body");
+    });
+    (function one() {
+      var p = todo.shift();
+      if (!p || document.getElementById("presetsMenu").hidden) return;
+      p.drawn = p.image ? (p.st.imgRef || HELD.url) : "body";
+      p.th.className = "th";
+      var st = Object.assign({}, M.DEFAULTS, p.st, { pitch: Math.max(p.st.pitch || M.DEFAULTS.pitch, 4.4) });
+      function draw(img) {
+        try { p.th.innerHTML = M.compactDots(M.buildPlate(st, null, img || undefined).svg, 0); }
+        catch (e) { p.th.innerHTML = ""; p.th.className = "th void"; }
+        requestAnimationFrame(one);
+      }
+      if (p.image && p.st.imgRef && REFDATA[p.st.imgRef]) return pixelsOf(REFDATA[p.st.imgRef], draw);
+      draw(null);
+    })();
+  }
+  /* a reference's pixels, decoded once, for a card in the presets */
+  var PIX = {};
+  function pixelsOf(url, cb) {
+    if (PIX[url]) return cb(PIX[url]);
+    var im = new Image();
+    im.onload = function () {
+      var c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      var ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(im, 0, 0);
+      try { PIX[url] = { w: im.width, h: im.height, px: ctx.getImageData(0, 0, im.width, im.height).data }; }
+      catch (e) { return cb(null); }
+      cb(PIX[url]);
+    };
+    im.onerror = function () { cb(null); };
+    im.src = url;
+  }
+  /* the line under the library: what is held, under which licence */
+  function paintLib() {
+    if (!lib) return;
+    var cur = HELD.ref;
+    Object.keys(lib.btns).forEach(function (k) {
+      lib.btns[k].setAttribute("aria-pressed", k === cur ? "true" : "false");
+    });
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var r = cur && M.refOf(cur);
+    if (!r) {
+      lib.info.innerHTML = HELD.url
+        ? "<b>Your own file</b>It stays on this machine and out of the code."
+        : "<b>Pick a reference</b>A dot marks public domain and CC0: the only ones for public work.";
+      return;
+    }
+    lib.info.innerHTML = "<b>" + esc(r.title) + "</b>"
+      + '<span class="lic' + (r.public ? "" : " int") + '">' + esc(r.licence)
+      + (r.public ? " · public work" : " · research only") + "</span>"
+      + (r.artist ? " · " + esc(r.artist) : "") + (r.care ? " · " + esc(r.care) : "")
+      + ' · <a href="' + esc(r.page) + '" target="_blank" rel="noopener">source</a>';
+  }
+
+  /* ---- menus ------------------------------------------------------------ */
+  var MENUS = [["presetsBtn", "presetsMenu", drawPresets], ["exportBtn", "exportMenu", null]];
+  function closeMenus(except) {
+    MENUS.forEach(function (m) {
+      if (m[1] === except) return;
+      document.getElementById(m[1]).hidden = true;
+      document.getElementById(m[0]).setAttribute("aria-expanded", "false");
+    });
+  }
+  MENUS.forEach(function (m) {
+    var btn = document.getElementById(m[0]), menu = document.getElementById(m[1]);
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      closeMenus(m[1]);
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open && m[2]) m[2]();
+      if (open) { var first = menu.querySelector("button"); if (first) first.focus({ preventScroll: true }); }
+    };
+    menu.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target.closest(".it")) closeMenus();
+    });
+  });
+  document.addEventListener("click", function () { closeMenus(); });
+
+  /* ---- the index -------------------------------------------------------- */
+  function showTab(id) {
+    activeTab = id;
+    try { localStorage.setItem(KEY + ":tab", id); } catch (e) {}
+    paintTabs();
+    document.getElementById("panel").scrollTop = 0;
+  }
+  function paintTabs() {
+    var shown = groups.filter(function (g) { return M.visible(g.grp, state); });
+    if (!shown.some(function (g) { return g.grp.id === activeTab; })) activeTab = shown.length ? shown[0].grp.id : "";
+    groups.forEach(function (g) {
+      var on = M.visible(g.grp, state), here = g.grp.id === activeTab;
+      g.tab.hidden = !on;
+      g.tab.setAttribute("aria-selected", here ? "true" : "false");
+      g.tab.tabIndex = here ? 0 : -1;
+      g.sec.classList.toggle("off", !here);
+      /* something in here is off its default */
+      var moved = on && g.grp.fields.some(function (f) {
+        return f.type !== "image" && M.visible(f, state) && state[f.id] !== f.def;
+      });
+      g.tab.classList.toggle("touched", moved);
+      g.tab.title = g.grp.label + (moved ? " — changed from the default" : "");
+    });
+    /* the numbers follow what is on show, so the index never skips */
+    shown.forEach(function (g, i) {
+      var no = (i < 9 ? "0" : "") + (i + 1);
+      g.tab.firstChild.textContent = no;
+      g.sec.querySelector("h2 .n").textContent = no + " / " + shown.length;
+    });
+  }
+  tabsEl.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var shown = groups.filter(function (g) { return !g.tab.hidden; });
+    var i = shown.findIndex(function (g) { return g.grp.id === activeTab; });
+    var to = shown[(i + (e.key === "ArrowRight" ? 1 : -1) + shown.length) % shown.length];
+    if (to) { e.preventDefault(); showTab(to.grp.id); to.tab.focus(); }
+  });
+  document.getElementById("resetTab").onclick = function () {
+    var g = groups.filter(function (x) { return x.grp.id === activeTab; })[0];
+    if (!g) return;
+    remember(null);
+    g.grp.fields.forEach(function (f) {
+      if (f.type === "image" || f.id === "sym") return;
+      state[f.id] = f.def;
+    });
+    if (g.grp.id === "sheet") { var s = M.sheetOf(state); state.w = s.w; state.h = s.h; }
+    if (g.grp.id === "corps" && state.sym === "image") fitBox();
+    sync(); render(false); toast(g.label.textContent + " reset");
+  };
+
+  /* the two ways in. Which one you are on decides most of the panel, so it is
+     the first thing in it and not the thirteenth item of a menu. */
+  var modeBtns = [].slice.call(document.querySelectorAll("#modes button"));
+  var lastBody = state.sym === "image" ? "figura" : state.sym;
+  function setMode(m) {
+    if (m === "image") {
+      if (state.sym === "image") return HELD.url ? undefined : openPicker();
+      remember(null); lastBody = state.sym; state.sym = "image";
+      activeTab = "image";
+      fitBox();
+      if (HELD.url) { state.imgName = HELD.name; state.imgRef = HELD.ref || ""; sync(); return render(false); }
+      if (state.imgRef && REFDATA[state.imgRef]) { sync(); return loadRef(state.imgRef, true); }
+      sync(); render(false); openPicker();
+    } else {
+      if (state.sym !== "image") return;
+      remember(null); state.sym = lastBody || "figura"; activeTab = "corps"; sync(); render(false);
+    }
+  }
+  modeBtns.forEach(function (b) {
+    b.onclick = function () { setMode(b.getAttribute("data-mode")); };
+  });
+
+  function sync() {
+    Object.keys(rows).forEach(function (id) {
+      var r = rows[id], v = state[id], f = r.f;
+      r.row.classList.toggle("hide", !M.visible(f, state));
+      if (r.val) {
+        var changed = v !== f.def && f.type !== "select" && f.type !== "image";
+        r.val.className = "val" + (changed ? " touched" : "");
+      }
+      if (r.paint) r.paint(v);
+    });
+    paintMarks();
+    var onImage = state.sym === "image";
+    groups.forEach(function (g) {
+      g.sec.hidden = !M.visible(g.grp, state);
+      var a = g.grp.alt && g.grp.alt(state);
+      g.label.textContent = g.tabLabel.textContent = a ? a.label : g.grp.label;
+    });
+    paintTabs();
+    paintHist();
+    modeBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed",
+        (b.getAttribute("data-mode") === "image") === onImage ? "true" : "false");
+    });
+    pbuttons.forEach(function (p) { p.b.hidden = p.image !== onImage; });
+    document.getElementById("presetsNote").textContent = onImage ? "for a photograph" : "for a shape";
+    paintPicker();
+    paintLib();
+    document.getElementById("num").value = state.num;
+    document.getElementById("nom").value = state.name;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* undo: one step per control touched, changes to the same slider coalesced */
+  var hist = [], hp = -1, lastTouch = 0, lastId = null;
+  function remember(id) {
+    var now = Date.now();
+    if (id && id === lastId && now - lastTouch < 500) { lastTouch = now; return; }
+    lastId = id; lastTouch = now;
+    hist = hist.slice(0, hp + 1);
+    hist.push(JSON.stringify(state));
+    if (hist.length > 60) hist.shift();
+    hp = hist.length - 1;
+    paintHist();
+  }
+  function paintHist() {
+    document.getElementById("undo").disabled = hp <= 0;
+    document.getElementById("redo").disabled = hp >= hist.length - 1;
+  }
+  function step(dir) {
+    var to = hp + dir;
+    if (to < 0 || to >= hist.length) return toast(dir < 0 ? "nothing to undo" : "nothing to redo");
+    hp = to; state = JSON.parse(hist[hp]); lastId = null;
+    sync(); render(false); toast(dir < 0 ? "undone" : "redone");
+  }
+
+  /* ---- a body that is not ours ----------------------------------------
+   * The plates screen a distance field; an image is screened by _raster.js,
+   * the same code a batch script runs in node. All the page has to do is hand over pixels, and a canvas will
+   * decode whatever the browser can open: PNG, JPEG, WebP, a frame someone
+   * pulled out of a film. Nothing is redrawn. The image is only ever asked
+   * how much ink it would hold.
+   */
+  var fileInput = document.getElementById("imgfile");
+  function openPicker() { fileInput.value = ""; fileInput.click(); }
+  fileInput.onchange = function () {
+    if (fileInput.files && fileInput.files[0]) takeFile(fileInput.files[0]);
+  };
+  function takeFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) return toast("that is not an image");
+    var fr = new FileReader();
+    fr.onerror = function () { toast("the file would not open"); };
+    fr.onload = function () { adopt(String(fr.result), file.name, false, ""); };
+    fr.readAsDataURL(file);
+  }
+  /* 1200px on the long side is finer than any screen pitch can read, and it
+     keeps one pull well under a tenth of a second */
+  var MAXPX = 1200;
+  function loadRef(slug, fromPreset) {
+    if (!REFDATA[slug]) return toast("that reference is not in refs.js");
+    adopt(REFDATA[slug], slug + ".png", !!fromPreset && false, slug);
+  }
+  function adopt(url, name, quiet, ref) {
+    var im = new Image();
+    im.onerror = function () { toast("that image would not decode"); if (quiet) render(false); };
+    im.onload = function () {
+      var sc = Math.min(1, MAXPX / Math.max(im.width, im.height));
+      var w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(im, 0, 0, w, h);
+      var data;
+      try { data = ctx.getImageData(0, 0, w, h); }
+      catch (e) { return toast("this browser would not read the pixels"); }
+      M.useImage({ w: w, h: h, px: data.data });
+      sendImage();
+      /* a cut-out has to survive being kept, so anything with transparency
+         stays a PNG and everything else becomes a much smaller JPEG */
+      var clear = false, d = data.data, i;
+      for (i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; }
+      var keep = url;
+      if (sc < 1 || !clear) {
+        try { keep = c.toDataURL(clear ? "image/png" : "image/jpeg", 0.88); } catch (e) {}
+      }
+      /* a reference from the library is kept as it is, so the atelier and a
+         batch script read the same pixels; a file of one's own is re-encoded */
+      if (ref) keep = url;
+      HELD = { url: keep, name: name || "image.png", w: w, h: h, ref: ref || "" };
+      if (!quiet) {
+        remember(null);
+        if (state.sym !== "image") { state.sym = "image"; fitBox(); }
+        state.imgName = HELD.name;
+        state.imgRef = HELD.ref;
+      }
+      keepImage();
+      sync();
+      if (!quiet || state.sym === "image") render(false);
+      if (!quiet) toast((ref ? ref : w + "\u00d7" + h) + " \u2014 through the press");
+    };
+    im.src = url;
+  }
+  /* an image arriving on a sun's settings would land off the sheet */
+  function fitBox() {
+    var sh = M.sheetOf(state), box = Math.round(Math.min(sh.w, sh.h) * 0.86);
+    state.size = box;
+    state.px = Math.round((sh.w - box) / 2); state.py = Math.round((sh.h - box) / 2);
+  }
+  function keepImage() {
+    try {
+      if (!HELD.url || HELD.url.length > 3.4e6) { localStorage.removeItem(KIMG); return; }
+      if (HELD.ref) { localStorage.removeItem(KIMG); return; }   /* the library is always here */
+      localStorage.setItem(KIMG, JSON.stringify({ url: HELD.url, name: HELD.name }));
+    } catch (e) { try { localStorage.removeItem(KIMG); } catch (e2) {} }
+  }
+  function forgetImage() {
+    HELD = { url: "", name: "", w: 0, h: 0, ref: "" };
+    M.useImage(null);
+    sendImage();
+    try { localStorage.removeItem(KIMG); } catch (e) {}
+    sync(); render(false);
+  }
+  function paintPicker() {
+    if (!picker) return;
+    var on = !!HELD.url;
+    picker.card.classList.toggle("none", !on);
+    picker.img.style.display = on ? "block" : "none";
+    if (on && picker.src !== HELD.url) { picker.img.src = HELD.url; picker.src = HELD.url; }
+    picker.name.textContent = on ? HELD.name : "No image yet";
+    picker.dim.textContent = on ? HELD.w + "\u00d7" + HELD.h + " px"
+      : "drop one here, paste it, or choose a file";
+    picker.fit.hidden = !on; picker.clear.hidden = !on;
+  }
+  /* dropped on the sheet, or pasted — both are how an image actually arrives */
+  var veil = document.getElementById("dropveil"), depth = 0;
+  function hasFiles(e) {
+    var t = e.dataTransfer;
+    return !!t && Array.prototype.indexOf.call(t.types || [], "Files") >= 0;
+  }
+  window.addEventListener("dragenter", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth++; veil.hidden = false;
+  });
+  window.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("dragleave", function (e) {
+    if (!hasFiles(e)) return;
+    if (--depth <= 0) { depth = 0; veil.hidden = true; }
+  });
+  window.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; veil.hidden = true;
+    takeFile(e.dataTransfer.files[0]);
+  });
+  document.addEventListener("paste", function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [], i;
+    for (i = 0; i < items.length; i++) {
+      if (!/^image\//.test(items[i].type)) continue;
+      var f = items[i].getAsFile();
+      if (f) { e.preventDefault(); return takeFile(f); }
+    }
+  });
+  function set(id, v, dragging) {
+    if (!dragging) remember(id);
+    state[id] = v;
+    if (id === "format" && v !== "libre") { var s = M.sheetOf(state); state.w = s.w; state.h = s.h; }
+    sync(); render(dragging);
+  }
+
+  var sheetEl = document.getElementById("sheet"), busy = document.getElementById("busy");
+  var marksEl = document.getElementById("marks");
+  var viewport = document.getElementById("viewport");
+  var codeEl = document.getElementById("code"), timer = null, last = "", lastSize = [640, 640];
+  var KW = /\b(fromState|readPNG|plate|path|IMG)\b/g;
+
+  /* ---- zoom and pan ---------------------------------------------------- */
+  var view = { z: 1, x: 0, y: 0, fitted: true };
+  function applyView() {
+    var t = "translate(-50%,-50%) translate(" + view.x + "px," + view.y + "px) scale(" + view.z + ")";
+    sheetEl.style.transform = t;
+    /* the handles ride on the sheet, and their chrome is divided by the zoom
+       so a hairline is a hairline at 25% and at 400% */
+    marksEl.style.transform = t;
+    marksEl.style.width = lastSize[0] + "px";
+    marksEl.style.height = lastSize[1] + "px";
+    marksEl.style.setProperty("--iz", 1 / view.z);
+    document.getElementById("zval").textContent = Math.round(view.z * 100) + "%";
+  }
+  function fit() {
+    var r = viewport.getBoundingClientRect();
+    var pad = 34;
+    view.z = Math.min((r.width - pad) / lastSize[0], (r.height - pad) / lastSize[1]);
+    if (!isFinite(view.z) || view.z <= 0) view.z = 1;
+    view.x = 0; view.y = 0; view.fitted = true;
+    applyView();
+  }
+  function zoomTo(z) {
+    view.z = Math.max(0.05, Math.min(8, z)); view.fitted = false; applyView();
+  }
+  document.getElementById("zin").onclick = function () { zoomTo(view.z * 1.25); };
+  document.getElementById("zout").onclick = function () { zoomTo(view.z / 1.25); };
+  document.getElementById("zfit").onclick = fit;
+  viewport.addEventListener("wheel", function (e) {
+    e.preventDefault(); zoomTo(view.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+  (function () {
+    var down = null;
+    viewport.addEventListener("pointerdown", function (e) {
+      down = { x: e.clientX - view.x, y: e.clientY - view.y };
+      viewport.classList.add("dragging"); viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      view.x = e.clientX - down.x; view.y = e.clientY - down.y; view.fitted = false; applyView();
+    });
+    viewport.addEventListener("pointerup", function () { down = null; viewport.classList.remove("dragging"); });
+    viewport.addEventListener("pointercancel", function () { down = null; viewport.classList.remove("dragging"); });
+  })();
+  window.addEventListener("resize", function () { if (view.fitted) fit(); });
+
+  /* ---- the boxes on the sheet ------------------------------------------
+   * X and Y are numbers, but placing is not a numeric act. The body and the
+   * word each get a box laid over the sheet: drag it to move it, take the
+   * corner to resize it. It is the same two settings either way — the fields
+   * in the panel and the box on the sheet are one control with two faces.
+   */
+  function textOpts() {
+    return { track: state.ttrack, width: state.twidth, face: state.tface };
+  }
+  /* what a thing occupies on the sheet, and the two settings that place it */
+  function boxOf(kind) {
+    if (kind === "word") {
+      var m = null;
+      try { m = M.text.textBox(state.text, state.tx, state.ty, state.tcap, textOpts()); }
+      catch (e) { return null; }
+      if (!m || !(m.w > 0)) return null;
+      return { x: state.tx, y: state.ty, w: m.w, h: m.h, ids: ["tx", "ty"], size: "tcap" };
+    }
+    if (state.sym === "none") return null;
+    return { x: state.px, y: state.py, w: state.size, h: state.size,
+             ids: ["px", "py"], size: "size" };
+  }
+  function align(kind, how) {
+    var b = boxOf(kind);
+    if (!b) return;
+    var sh = M.sheetOf(state), fx = M.FIELDS[b.ids[0]], fy = M.FIELDS[b.ids[1]];
+    var to = { l: [fx, b.ids[0], 0], cx: [fx, b.ids[0], (sh.w - b.w) / 2], r: [fx, b.ids[0], sh.w - b.w],
+               t: [fy, b.ids[1], 0], cy: [fy, b.ids[1], (sh.h - b.h) / 2], b: [fy, b.ids[1], sh.h - b.h] }[how];
+    if (to) set(to[1], fix(to[0], Math.round(to[2])), false);
+  }
+  var MARKS = {};
+  function makeMarker(kind, label) {
+    var m = el("div", "marker " + kind);
+    var tag = el("span", "tag", label), grip = el("span", "h");
+    m.appendChild(tag); m.appendChild(grip);
+    hold(m, kind, false); hold(grip, kind, true);
+    marksEl.appendChild(m);
+    return { box: m, tag: tag };
+  }
+  function hold(handle, kind, resize) {
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      var b = boxOf(kind);
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      handle.setPointerCapture(e.pointerId);
+      var x0 = e.clientX, y0 = e.clientY, moved = false;
+      var sx = +state[b.ids[0]], sy = +state[b.ids[1]], sz = +state[b.size];
+      var fx = M.FIELDS[b.ids[0]], fy = M.FIELDS[b.ids[1]], fz = M.FIELDS[b.size];
+      MARKS[kind].box.classList.add("live");
+      function move(ev) {
+        var dx = (ev.clientX - x0) / view.z, dy = (ev.clientY - y0) / view.z;
+        if (!moved) {
+          if (Math.abs(dx) + Math.abs(dy) < 1.5) return;
+          moved = true; remember(null);
+        }
+        if (resize) {
+          /* the word takes its size from the drop, the body from either hand */
+          state[b.size] = fix(fz, Math.round(sz + (kind === "word" ? dy
+            : (Math.abs(dx) > Math.abs(dy) ? dx : dy))));
+        } else {
+          state[b.ids[0]] = fix(fx, Math.round(sx + dx));
+          state[b.ids[1]] = fix(fy, Math.round(sy + dy));
+        }
+        sync(); render(true);
+      }
+      function up() {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("pointercancel", up);
+        MARKS[kind].box.classList.remove("live");
+        if (moved) { sync(); render(false); }
+      }
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("pointercancel", up);
+    });
+  }
+  MARKS.body = makeMarker("body", "body");
+  MARKS.word = makeMarker("word", "word");
+  function place(kind, b, label) {
+    var m = MARKS[kind];
+    m.box.hidden = !b;
+    if (!b) return;
+    m.box.style.left = b.x + "px"; m.box.style.top = b.y + "px";
+    m.box.style.width = Math.max(1, b.w) + "px"; m.box.style.height = Math.max(1, b.h) + "px";
+    m.tag.textContent = label;
+  }
+  function paintMarks() {
+    var wb = state.tmode === "none" ? null : boxOf("word");
+    place("word", wb, wb ? "word \u00b7 " + Math.round(wb.w) + "\u00d7" + Math.round(wb.h) : "");
+    var bb = boxOf("body");
+    place("body", bb, bb ? (state.sym === "image" ? (state.imgRef || "image") : state.sym)
+      + " \u00b7 " + Math.round(state.size) : "");
+  }
+  (function () {
+    var t = document.getElementById("handles");
+    t.onclick = function () {
+      var on = t.getAttribute("aria-pressed") !== "true";
+      t.setAttribute("aria-pressed", on ? "true" : "false");
+      document.body.classList.toggle("nomarks", !on);
+    };
+  })();
+
+  /* ---- the press ------------------------------------------------------- *
+   * The plate is built in a worker, and it arrives the way a plate arrives
+   * off a press: in strips, as the copier reaches them. Two reasons, and the
+   * second one is the real one. A coarse plate on a large sheet is a second
+   * of arithmetic, and doing it here would stop the panel answering. And a
+   * second of nothing, then a picture, reads as a hang; a second of dots
+   * landing reads as printing.
+   *
+   * The worker holds the same vocabulary this page does — one bundle, built
+   * once — so the plate does not depend on which side of the wire it was made
+   * on. If a worker cannot be started at all (a page opened straight off the
+   * disk, with a sibling file it is not allowed to fetch) the press runs here
+   * instead and the plate simply appears whole.
+   */
+  var press = null, pressReady = false;
+  var pull = 0, busyPull = 0, queued = null;
+
+  function startPress() {
+    try {
+      var tag = document.getElementById("press-worker");
+      var src = tag && tag.textContent.trim();
+      var w = new Worker(src
+        ? URL.createObjectURL(new Blob([src], { type: "text/javascript" }))
+        : "_worker.js");
+      w.onmessage = fromPress;
+      w.onerror = function () { pressReady = false; press = null; };
+      return w;
+    } catch (e) { return null; }
+  }
+
+  var liveDots = null, pending = null;
+  function fromPress(e) {
+    var m = e.data;
+    if (m.type === "ready") {
+      pressReady = true;
+      if (HELD.url) sendImage();
+      return;
+    }
+    if (m.id !== busyPull) return;                 /* a pull nobody is waiting for */
+    if (m.type === "open") {
+      /* a complete sheet with an empty group in it, ready to be filled */
+      sheetEl.innerHTML = m.head.replace(/<g fill="([^"]*)">$/, '<g id="livedots" fill="$1">')
+        + "</g></svg>";
+      liveDots = document.getElementById("livedots");
+      reframe(m.w, m.h);
+      return;
+    }
+    if (m.type === "band") {
+      if (liveDots) liveDots.insertAdjacentHTML("beforeend", m.path);
+      return;
+    }
+    if (m.type === "close") {
+      if (liveDots) {
+        liveDots.insertAdjacentHTML("afterend",
+          m.tail.replace(/^<\/g>/, "").replace(/<\/svg>\s*$/, ""));
+      }
+      return;
+    }
+    if (m.type === "fail") { busy.classList.remove("on"); showFailure(m.message); return next(); }
+    if (m.type === "done") {
+      if (m.whole) { sheetEl.innerHTML = m.whole; reframe(m.w, m.h); }
+      liveDots = null;
+      if (m.svg) last = m.svg;
+      if (m.code) paintCode(m.code);
+      stats(m);
+      busy.classList.remove("on");
+      return next();
+    }
+  }
+  /* one pull in the air at a time: while the press is working, the newest
+     settings wait, and everything between them is skipped */
+  function next() {
+    busyPull = 0;
+    if (!queued) return;
+    var q = queued; queued = null;
+    send(q.state, q.draft);
+  }
+  function send(st, draft) {
+    busyPull = ++pull;
+    busy.classList.add("on");
+    press.postMessage({ type: "pull", id: busyPull, state: st, draft: !!draft,
+      code: !draft, ink: M.inkOf(st.ink) });
+  }
+  function sendImage() {
+    if (!press || !pressReady) return;
+    var im = M.theImage();
+    if (!im) return press.postMessage({ type: "image", px: null });
+    var copy = new Uint8Array(im.px).buffer;
+    press.postMessage({ type: "image", w: im.w, h: im.h, px: copy }, [copy]);
+  }
+
+  /* a new plate on the easel: refit only if the sheet changed size or the
+     view was never moved off the fit — otherwise leave the zoom alone */
+  function reframe(w, h) {
+    var wasFit = view.fitted, resized = lastSize[0] !== w || lastSize[1] !== h;
+    lastSize = [w, h];
+    if (wasFit || resized) fit(); else applyView();
+  }
+  function stats(o) {
+    document.getElementById("sdim").textContent = o.w + "×" + o.h;
+    document.getElementById("sdots").textContent = o.dots.toLocaleString("en");
+    document.getElementById("skb").textContent = o.kb;
+    document.getElementById("sms").textContent = o.ms;
+  }
+  function paintCode(text) {
+    codeEl.innerHTML = text
+      .replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; })
+      .replace(KW, "<b>$1</b>")
+      .replace(/(\/\*[^*]*\*\/)/g, "<i>$1</i>");
+  }
+  function showFailure(message) {
+    liveDots = null;
+    if (String(message) === "no image yet") {
+      sheetEl.innerHTML = '<div class="invite" id="invite"><h3>Drop an image here</h3>'
+        + "<p>Or pick one from the library under Image, paste it with <kbd>⌘V</kbd>, or choose a file. It is never redrawn: "
+        + "it is only read for how much ink it would hold, and then printed like "
+        + "everything else on this page.</p>"
+        + '<button class="b key" type="button">Choose a file…</button></div>';
+      document.getElementById("invite").onclick = function () { openPicker(); };
+      ["sdim", "sdots", "skb", "sms"].forEach(function (id) {
+        document.getElementById(id).textContent = "—";
+      });
+      return;
+    }
+    sheetEl.innerHTML = '<div class="stagefail"><h3>That plate would not print.</h3>'
+      + "<p>The press threw <code>" + String(message).replace(/[<>&]/g, "") + "</code>. "
+      + "Undo with ⌘Z, or press Reset — nothing else was lost.</p></div>";
+  }
+
+  /* the same plate, built here, for when there is no worker to build it in */
+  function renderHere(st, draft) {
+    var out;
+    try { out = M.buildPlate(st); }
+    catch (err) { busy.classList.remove("on"); return showFailure(err && err.message); }
+    sheetEl.innerHTML = M.compactDots(out.svg);
+    var wasFit = view.fitted, resized = lastSize[0] !== out.w || lastSize[1] !== out.h;
+    lastSize = [out.w, out.h];
+    if (wasFit || resized) fit(); else applyView();
+    if (!draft) { last = out.svg; paintCode(M.emitPlate(st)); }
+    stats(out);
+    busy.classList.remove("on");
+  }
+
+  function render(draft) {
+    if (timer) clearTimeout(timer);
+    busy.classList.add("on");
+    timer = setTimeout(function () {
+      /* dragging pulls a proof: a coarser screen, everything else the same */
+      var st = draft ? Object.assign({}, state, { pitch: Math.max(state.pitch * 1.8, 3.2) }) : state;
+      if (!press || !pressReady) return renderHere(st, draft);
+      if (busyPull) { queued = { state: st, draft: draft }; return; }
+      send(st, draft);
+    }, draft ? 40 : 90);
+  }
+  function current() {
+    try { return last || M.buildPlate(state).svg; } catch (e) { return null; }
+  }
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("on");
+    setTimeout(function () { t.classList.remove("on"); }, 1500);
+  }
+  function copy(text, what) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(what + " copied"); },
+        function () { toast("the browser refused the copy"); });
+    } else { toast("clipboard unavailable here"); }
+  }
+  document.getElementById("roll").onclick = function () {
+    remember(null);
+    state = Object.assign(M.rollState(), { num: state.num, name: "roll" });
+    sync(); render(false); toast("pulled");
+  };
+
+  document.getElementById("copycode").onclick = function () {
+    copy(M.emitPlate(state), "code");
+    document.getElementById("footer").classList.remove("shut");
+    document.getElementById("arrow").textContent = "▼";
+  };
+  /* Save: the published page hands the file over through the host; a local
+     copy writes it straight to disk; if neither will take an .svg, copy it */
+  function localSave(name, text) {
+    var blob = new Blob([text], { type: "image/svg+xml" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("saved " + name);
+  }
+  /* a 2× raster, for anywhere an SVG is not welcome */
+  function toPNG(cb) {
+    try {
+      var text = current(), w = lastSize[0], h = lastSize[1];
+      if (!text) { cb(null); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas");
+          c.width = w * 2; c.height = h * 2;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { cb(b); }, "image/png");
+        } catch (e) { cb(null); }
+      };
+      img.onerror = function () { cb(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text);
+    } catch (e) { cb(null); }
+  }
+  document.getElementById("png").onclick = function () {
+    if (!current()) return toast("there is no plate to save yet");
+    toast("rendering…");
+    toPNG(function (blob) {
+      if (!blob) return toast("this browser would not rasterise it — use SVG");
+      var name = String(state.num) + "-" + state.name + ".png";
+      var ask = (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null);
+      ask.then(function (dl) {
+        if (!dl) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob); a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          return toast("saved " + name);
+        }
+        dl.save({ filename: name, data: blob }).then(
+          function () { toast("saved " + name); },
+          function (err) { toast(err && err.code === "declined" ? "save declined" : "png save unavailable"); });
+      }, function () { toast("png save unavailable"); });
+    });
+  };
+
+  /* ---- nine rolls, to choose from -------------------------------------- */
+  var nineView = document.getElementById("nineview"), nineGrid = document.getElementById("ninegrid");
+  function closeNine() { nineView.hidden = true; nineGrid.innerHTML = ""; }
+  document.getElementById("nineclose").onclick = closeNine;
+  document.getElementById("nineagain").onclick = function () { document.getElementById("nine").click(); };
+  document.getElementById("nine").onclick = function () {
+    nineGrid.innerHTML = ""; nineView.hidden = false; nineGrid.classList.add("eight");
+    var states = [], i;
+    for (i = 0; i < 8; i++) states.push(M.rollState());
+    var k = 0;
+    (function drawNext() {
+      if (k >= states.length) return;
+      var st = states[k], cell = document.createElement("div");
+      cell.className = "ninecell";
+      try { cell.innerHTML = M.compactDots(M.buildPlate(st).svg, 0); } catch (e) { cell.textContent = "—"; }
+      var tag = document.createElement("span");
+      tag.className = "tag"; tag.textContent = PHASES[k] + " \u00b7 " + st.sym
+        + (st.mode === "plein" ? " \u00b7 flat" : st.mode === "inciso" ? " \u00b7 engraved" : "");
+      cell.appendChild(tag);
+      cell.appendChild(el("span", "k", String(k + 1)));
+      cell.tabIndex = 0;
+      cell.onkeydown = function (ev) { if (ev.key === "Enter") cell.click(); };
+      cell.onclick = (function (s2) {
+        return function () { remember(null); state = Object.assign(s2, { num: state.num, name: "roll" });
+          closeNine(); sync(); render(false); toast("taken"); };
+      })(st);
+      nineGrid.appendChild(cell);
+      k++;
+      requestAnimationFrame(drawNext);
+    })();
+  };
+
+  document.getElementById("save").onclick = function () {
+    var name = String(state.num) + "-" + state.name + ".svg", text = current();
+    if (!text) return toast("there is no plate to save yet");
+    var ask = (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null);
+    ask.then(function (dl) {
+      if (!dl) return localSave(name, text);
+      dl.save({ filename: name, data: text }).then(
+        function () { toast("saved " + name); },
+        function (err) {
+          var c = err && err.code;
+          if (c === "declined") return toast("save declined");
+          if (c === "rate_limited") return toast("one save at a time — try again");
+          copy(text, "SVG");
+        });
+    }, function () { localSave(name, text); });
+  };
+  var ex = document.getElementById("explain");
+  function explain(on) {
+    ex.setAttribute("aria-pressed", on ? "true" : "false");
+    document.body.classList.toggle("nohelp", !on);
+    try { localStorage.setItem(KEY + ":explain", on ? "1" : "0"); } catch (e) {}
+  }
+  ex.onclick = function () { explain(ex.getAttribute("aria-pressed") !== "true"); };
+  try { explain(localStorage.getItem(KEY + ":explain") === "1"); } catch (e) { explain(false); }
+  document.getElementById("undo").onclick = function () { step(-1); };
+  document.getElementById("redo").onclick = function () { step(1); };
+  document.getElementById("reset").onclick = function () {
+    remember(null);
+    state = Object.assign({}, M.DEFAULTS, { name: "untitled" }); sync(); render(false);
+  };
+  document.getElementById("num").onchange = function (e) { state.num = parseInt(e.target.value, 10) || 32; sync(); render(false); };
+  document.getElementById("nom").onchange = function (e) { state.name = (e.target.value || "untitled").trim().replace(/\s+/g, "-"); sync(); render(false); };
+  var footer = document.getElementById("footer");
+  document.getElementById("draw").onkeydown = function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.click(); }
+  };
+  document.getElementById("draw").onclick = function () {
+    footer.classList.toggle("shut");
+    document.getElementById("arrow").textContent = footer.classList.contains("shut") ? "▲" : "▼";
+    /* the drawer takes its height out of the stage: a sheet that was fitted
+       stays fitted, exactly as it does when the window is resized */
+    if (view.fitted) fit();
+  };
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "z" || e.key === "Z")) {
+      e.preventDefault(); return step(e.shiftKey ? 1 : -1);
+    }
+    if (e.key === "Escape" && !nineView.hidden) return closeNine();
+    if (e.key === "Escape") return closeMenus();
+    if (!nineView.hidden && /^[1-8]$/.test(e.key)) {
+      var pick = nineGrid.children[+e.key - 1];
+      return pick && pick.click();
+    }
+    if (/input|select|textarea/i.test(e.target.tagName) || e.target.isContentEditable) return;
+    /* the letters are shortcuts only on their own: ⌘V pastes an image, it does not cut a font */
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "p" || e.key === "P") document.getElementById("roll").click();
+    if (e.key === "l" || e.key === "L") document.getElementById("nine").click();
+    if (e.key === "c" || e.key === "C") document.getElementById("copycode").click();
+    if (e.key === "s" || e.key === "S") document.getElementById("save").click();
+    if (e.key === "0") fit();
+    if (e.key === "i" || e.key === "I") setMode("image");
+  });
+
+  /* ---- tonight's moon ----------------------------------------------------
+   * The bank dates its papers by lunation, so the console says which one it
+   * is: the Brown lunation number, and how much of the moon is lit right now.
+   * Clicking it lays tonight's phase on the body. */
+  var SYN = 29.530588853, NEW0 = Date.UTC(2000, 0, 6, 18, 14) / 864e5, BLN1 = Date.UTC(1923, 0, 17, 2, 41) / 864e5;
+  var PHASES = ["new", "waxing crescent", "first quarter", "waxing gibbous", "full", "waning gibbous", "last quarter", "waning crescent"];
+  function tonight() {
+    var d = Date.now() / 864e5;
+    var age = (((d - NEW0) / SYN) % 1 + 1) % 1;
+    return { age: age, lit: (1 - Math.cos(2 * Math.PI * age)) / 2, side: age < 0.5 ? 1 : -1,
+             bln: Math.floor((d - BLN1) / SYN) + 1 };
+  }
+  function moonGlyph(lit, side) {
+    var r = 7, c = 8, th = Math.acos(1 - 2 * lit), rx = Math.max(0.01, r * Math.abs(Math.cos(th)));
+    var out = side > 0 ? 1 : 0, inner = side > 0 ? (lit < 0.5 ? 0 : 1) : (lit < 0.5 ? 1 : 0);
+    return '<circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1"/>'
+      + '<path fill="currentColor" d="M' + c + ' ' + (c - r) + ' A' + r + ' ' + r + ' 0 0 ' + out + ' ' + c + ' ' + (c + r)
+      + ' A' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + inner + ' ' + c + ' ' + (c - r) + 'Z"/>';
+  }
+  (function () {
+    var t = tonight();
+    document.getElementById("moonglyph").innerHTML = moonGlyph(t.lit, t.side);
+    document.getElementById("moonnowt").textContent = "BLN " + t.bln + " \u00b7 " + PHASES[Math.round(t.age * 8) % 8];
+    document.getElementById("moonnow").onclick = function () {
+      var n = tonight(), lit = Number(n.lit.toFixed(2));
+      remember(null);
+      if (["luna", "ecate", "aion"].indexOf(state.sym) >= 0) { state.lit = lit; if (state.sym === "luna") state.side = String(n.side); }
+      else if (state.sym === "saldo") { state.sym = "luna"; state.lit = lit; state.side = String(n.side); }
+      else if (state.sym !== "image" && state.sym !== "none") { state.shade = true; state.shLit = lit; state.shSide = String(n.side); }
+      sync(); render(false); toast("tonight: lit " + lit);
+    };
+  })();
+
+  press = startPress();
+  remember(null);
+  /* the image the last visit left behind */
+  var stored = null;
+  try { stored = JSON.parse(localStorage.getItem(KIMG) || "null"); } catch (e) {}
+  if (state.sym === "image" && state.imgRef && REFDATA[state.imgRef]) {
+    adopt(REFDATA[state.imgRef], state.imgRef + ".png", true, state.imgRef);
+    sync();
+  } else if (stored && stored.url) {
+    adopt(stored.url, stored.name, true);
+    sync();
+    if (state.sym !== "image") render(false);
+  } else {
+    sync(); render(false);
+  }
+})();
+</script>
