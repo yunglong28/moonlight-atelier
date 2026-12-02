@@ -14,6 +14,8 @@
     "vectors": "python3 7-vectors.py",
     "typeface": "python3 8-typeface.py",
     "atelier": "node 9-atelier.js",
+    "motion": "node 10-motion.js",
+    "motion:render": "node 10-motion.js render all",
     "all": "sh make.sh"
   },
   "devDependencies": {

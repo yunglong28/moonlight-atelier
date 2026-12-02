@@ -21,6 +21,8 @@ the posters that set it over images about time, work, money and the Moon.
 | `type/src/` | the typeface's UFO sources: open them in Glyphs, RoboFont or FontLab to keep refining | `8-typeface.py` |
 | `type/v0.1/` | the first version of the typeface, kept for comparison | |
 | `atelier/` | the poster atelier: a web page to make posters live (image, treatment, colours, mark, text), exporting SVG, PNG or SVG for Figma | `9-atelier.js` from `atelier-page.html` |
+| `motion/` | the mark in motion: a p5.js sketch where the Moon's orbit turns around the letters, in a seamless loop; see `motion/README.md` | `motion/sketch.js` by hand, `motion/data.json` from `10-motion.js` |
+| `out/motion/` | the loop as MP4 and GIF, square, story and landscape; **not in git** | `10-motion.js render all` |
 | `posters.js` | the twelve posters and the palette as data, read by `3-plates.js` and by the atelier's presets | by hand |
 | `out/assets.json` | palette and each poster's title, source, licence, public or internal | `3-plates.js` |
 | `proofs/` | the same as JPEG, a contact sheet, and `index.html`, the page shared with the group | `4-proofs.js` (the page itself is written by hand) |
@@ -105,6 +107,11 @@ which numbers to change.
    the engine for the browser, a worker that runs it, the fonts, every image,
    the twelve posters as presets. Serve the folder with any static server
    (`python3 -m http.server -d wordmark/atelier`) or publish it.
+10. **Motion** (`10-motion.js`). Traces the letters as contour lines and
+   their halo, as the posters do, into `motion/data.json`; the sketch in
+   `motion/` draws the orbits itself, as ellipses with the Earth at a focus,
+   and turns them. `node 10-motion.js render all` plays one loop frame by frame
+   in headless Chrome and encodes it with ffmpeg into `out/motion/`.
 
 ## Colour
 
@@ -146,7 +153,7 @@ the other. Red (`#E0261D`, the atelier's default) was dropped as too heavy.
 From the repo root:
 
     pip install numpy scipy pillow scikit-image fonttools matplotlib potracer ufoLib2 fontmake brotli cairosvg   # steps 0b, 1, 2, 7, 8
-    cd wordmark && npm install              # step 4 (puppeteer-core)
+    cd wordmark && npm install              # steps 4 and 10 (puppeteer-core); step 10 also needs ffmpeg
     sh make.sh
 
 `make.sh` runs step 0 only where `NUOVE REF/` exists.
@@ -162,5 +169,7 @@ To change something, edit the numbers at the top of a script and rerun
   (`SCALE`, `EARTH_AT`, `HALO`);
 - colours, images, crops, the mark's position: `3-plates.js` (`C`, `LOGOS`,
   `POSTERS`).
+- the motion of the animated mark: the constants at the top of
+  `motion/sketch.js`.
 
 The same inputs give the same files: none of the steps uses chance.

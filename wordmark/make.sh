@@ -16,3 +16,5 @@ node 3-plates.js
 python3 7-vectors.py
 if [ -d node_modules/puppeteer-core ]; then node 4-proofs.js; node 5-pdf.js; node 6-figma-bundle.js; else echo "skip proofs: run npm install in wordmark/"; fi
 node 9-atelier.js
+node 10-motion.js
+if [ -d node_modules/puppeteer-core ] && command -v ffmpeg >/dev/null; then node 10-motion.js render all; else echo "skip motion videos: needs npm install and ffmpeg"; fi
