@@ -202,8 +202,9 @@
      One section at a time, picked from an index at the top. The index is the
      map of the whole plate: a mark beside a section says something in it has
      been moved off its default, so nothing changed is ever out of sight. */
+  .panel:has(#layerTools:not([hidden])) {grid-template-rows:auto auto auto minmax(0,1fr) auto;}
   .panel { background:var(--surface); border-left:1px solid var(--rule); min-height:0;
-           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; min-width:0; }
+           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; min-width:0; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:10px 12px 0; }
   .modes button { display:flex; align-items:center; justify-content:center; gap:7px; height:30px;
                   border:1px solid var(--rule); background:var(--surface); font-size:11px; font-weight:600;
@@ -439,12 +440,17 @@
     .menu.presets { position:fixed; left:12px; right:12px; top:96px; width:auto; }
   }
   @media (max-width:520px) {
-    nav, .hist, .zoom .div, #handles { display:none; }
+    nav a:not([href="atlas.html"]), .hist, .zoom .div, #handles { display:none; }
     .pgrid { grid-template-columns:repeat(2,1fr); }
     .stats span:nth-child(n+3) { display:none; }
   }
+  nav a[aria-current="page"]{box-shadow:inset 0 -2px var(--acid)}
+  #layerTools{font-size:12px;background:var(--surface)}
+  #layerTools select{max-width:70%;background:var(--raise);border:1px solid var(--rule);padding:4px}
+  #layerTools input[type=number]{background:var(--raise);border:1px solid var(--rule);padding:3px}
+  #layerTools label{display:inline-flex;align-items:center;gap:6px;margin:3px}
+  #layerTools label:first-child{display:flex}
   option { background:#12141a; color:#e7e3d8; }
-  .modes[hidden] { display:none; }
   .moonnow { display:flex; align-items:center; gap:8px; padding:0 12px; border:0; border-left:1px solid var(--hair); background:transparent;
              font-size:10.5px; font-weight:600; font-stretch:112%; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
   .moonnow:hover { color:var(--text); }
@@ -452,10 +458,20 @@
   .ninegrid.eight { grid-template-columns:repeat(4,1fr); }
 </style>
 
+<dialog id="atlasWindow" style="width:min(1500px,96vw);height:94vh;padding:0;background:#101115;color:#eee;border:1px solid #888">
+<button class="b" id="closeAtlas" style="float:right">Return to sheet ×</button>
+<iframe id="atlasFrame" title="Iconographic atlas" style="width:100%;height:calc(100% - 36px);border:0"></iframe></dialog>
+<dialog id="maskWindow" style="background:#16151a;color:#eee;padding:16px">
+<h3>Fragment mask</h3><canvas id="maskCanvas" style="display:block;width:min(390px,72vw);touch-action:none;image-rendering:pixelated;background:#eee"></canvas>
+<label>Brush radius <input type="range" min="1" max="25" value="6" id="brushRadius"></label>
+<label><input type="checkbox" id="maskRestore"> Restore</label>
+<button class="b" id="maskCancel">Cancel</button><button class="b" id="maskApply">Apply</button></dialog>
 <header>
   <div class="brand"><span class="dot"></span><h1>Moonlight Atelier</h1></div>
   <nav>
     <a href="index.html" aria-current="page">Atelier</a>
+    <a id="openAtlas" href="atlas.html">Atlas</a>
+    <a href="signs.html">Signs</a>
     <a href="../plates/index.html" id="navPlates">Plates</a>
   </nav>
   <div class="doc">
@@ -467,7 +483,7 @@
     <button class="b ghost icon" id="undo" title="undo (⌘Z)" aria-label="undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
     <button class="b ghost icon" id="redo" title="redo (⇧⌘Z)" aria-label="redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 13.5 7 10 10.5"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
   </div>
-  <button class="moonnow" id="moonnow" type="button" title="tonight's moon: the lunation number and the phase"><svg viewBox="0 0 16 16" aria-hidden="true" id="moonglyph"></svg><span id="moonnowt">—</span></button>
+  <button class="moonnow" id="moonnow" type="button" title="tonight's moon — click to lay it on the body"><svg viewBox="0 0 16 16" aria-hidden="true" id="moonglyph"></svg><span id="moonnowt">—</span></button>
   <div class="spacer"></div>
   <div class="acts make">
     <div class="menuwrap">
@@ -520,10 +536,18 @@
     </div>
   </div>
   <aside class="panel" id="panelwrap">
-    <div class="modes" id="modes" hidden role="group" aria-label="what the plate is made from">
+    <div class="modes" id="modes" role="group" aria-label="what the plate is made from">
       <button type="button" data-mode="body" aria-pressed="true">Body</button>
       <button type="button" data-mode="image" aria-pressed="false">Reference <kbd>I</kbd></button>
     </div>
+    <section id="layerTools" hidden style="padding:8px;border-block:1px solid var(--rule)">
+      <label>Fragment <select id="layerSelect"></select></label>
+      <button class="b" id="layerAdd">+ Atlas</button>
+      <button class="b" id="layerBack">Backward</button><button class="b" id="layerFront">Forward</button>
+      <button class="b" id="layerRemove">Remove</button><button class="b" id="layerMask">Mask</button>
+      <label>Rotation <input id="layerAngle" type="number" step="5" style="width:54px">°</label>
+      <label><input id="layerMirror" type="checkbox"> Mirror</label>
+    </section>
     <div class="tabs" id="tabs" role="tablist" aria-label="sections of the plate"></div>
     <div class="scroll" id="panel"></div>
     <div class="pfoot">
@@ -570,7 +594,7 @@
     return;
   }
   var REFDATA = window.MOONLIGHT_REFS || {};
-  var KEY = "moonlight-atelier-v3", KIMG = "moonlight-atelier-image";
+  var KEY = "moonlight-atelier-v1", KIMG = "moonlight-atelier-image";
   var state = Object.assign({}, M.DEFAULTS, { name: "untitled" });
   try { var kept = localStorage.getItem(KEY); if (kept) state = Object.assign(state, JSON.parse(kept)); } catch (e) {}
   /* the image the press currently holds. A photograph is not a plate setting:
@@ -578,43 +602,51 @@
      code, and is kept beside them under its own key. */
   var HELD = { url: "", name: "", w: 0, h: 0, ref: "" };
 
-  /* starting points: each is a reference worked over, never a shape drawn
-     from nothing. Public domain and CC0 first. */
+  /* starting points: one per family of body, each taken off a plate that
+     exists or off a reference it was drawn from; the last ones are the
+     library itself, through the press */
   var PRESETS = [
-    ["hecate · two tones", { imgRef:"hecate", format:"carre", bg:"night", ink:"moon", ink2:"red",
-      size:760, px:-60, py:-60, treat:"stencil", tone:true, thr:0.55, local:0.8, smooth:2.5, doc:"none" }],
-    ["hecate · calendar", { imgRef:"hecate", format:"affiche", bg:"night", ink:"moon", ink2:"red",
-      size:1300, px:-240, py:-80, treat:"stencil", tone:true, thr:0.55, local:0.8, doc:"calendario", meet:"split", rest:2, gutter:6, margin:30 }],
-    ["aion · engraved", { imgRef:"aion", format:"carre", bg:"night", ink:"moon", size:660, px:-10, py:-10,
-      treat:"engraved", guide:"parallel", eangle:28, epitch:3.8, eweight:3.4, local:0.6, doc:"none" }],
-    ["aion · rest day", { imgRef:"aion", format:"carre", bg:"night", ink:"moon", ink2:"silver", size:640, px:0, py:0,
-      treat:"stencil", tone:true, thr:0.5, local:0, doc:"calendario", meet:"split", rest:3, gutter:4, margin:24 }],
-    ["eight hours · PD", { imgRef:"eight-hour-day", format:"carre", bg:"red", ink:"night", ink2:"moon",
-      size:620, px:10, py:10, treat:"stencil", thr:0.4, smooth:1, doc:"otto", meet:"split", share:2, gutter:0, margin:10 }],
-    ["calendar 1929 · PD", { imgRef:"soviet-calendar", format:"paysage", bg:"moon", ink:"toner", ink2:"red",
-      size:900, px:0, py:-130, treat:"engraved", guide:"wave", epitch:3.4, eweight:3, eamp:2, eangle:0, smooth:1.5,
-      doc:"calendario", meet:"split", rest:2, gutter:3, margin:20 }],
-    ["saturn · PD", { imgRef:"saturn", format:"affiche", bg:"red", ink:"night", ink2:"moon",
-      size:1200, px:-190, py:-30, treat:"stencil", tone:true, thr:0.5, local:0.7, smooth:3, doc:"none" }],
-    ["commune 1871 · PD", { imgRef:"paris-commune", format:"paysage", bg:"night", ink:"moon", ink2:"red",
-      size:900, px:0, py:-130, treat:"stencil", thr:0.5, local:0.8, doc:"calendario", meet:"split", gutter:10, margin:40 }],
-    ["clepsydra · decimal day", { imgRef:"clepsydra", format:"carre", bg:"night", ink:"moon", ink2:"silver",
-      size:760, px:-60, py:-40, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"decimale", meet:"split", dhour:6.4, gutter:3, margin:0 }],
-    ["yama · contour", { imgRef:"yama", format:"carre", bg:"night", ink:"moon", size:640, px:0, py:0,
-      treat:"contour", levels:6, lw:1.1, smooth:4, doc:"none" }],
-    ["thoth · contour", { imgRef:"thoth", format:"affiche", bg:"moon", ink:"red", size:1100, px:-140, py:20,
-      treat:"contour", levels:9, lw:1.2, smooth:2, doc:"none" }],
-    ["owen's note · passbook", { imgRef:"owen-labour-note", format:"note", bg:"moon", ink:"toner", ink2:"red",
-      size:1400, px:0, py:-380, treat:"engraved", guide:"parallel", eangle:90, epitch:3.2, eweight:2.8, local:0.5,
-      doc:"registro", meet:"split", rows:12, gutter:0, margin:40 }],
-    ["punch clock · card", { imgRef:"punch-clock", format:"ticket", bg:"moon", ink:"toner", ink2:"red",
-      size:900, px:-162, py:0, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"cartellino", meet:"split", worked:17, gutter:8, margin:30 }],
-    ["guerrilla girls", { imgRef:"guerrilla-girls", format:"affiche", bg:"night", ink:"moon", ink2:"red",
-      size:1140, px:-160, py:0, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"none" }],
-    ["astrolabe · screened", { imgRef:"astrolabe", format:"carre", bg:"night", ink:"silver", size:640, px:0, py:0,
-      treat:"screened", pitch:4.4, local:0.5, doc:"otto", meet:"split", ink2:"red", share:1, margin:0, gutter:0 }],
-    ["selene · three eights", { imgRef:"selene", format:"carre", bg:"night", ink:"moon", ink2:"red", size:700, px:-30, py:-30,
-      treat:"stencil", thr:0.5, local:0.8, doc:"otto", meet:"split", share:0, gutter:6, margin:20 }]
+    ["figura 28", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"figura", size:560, px:40, py:40,
+      t:0.36, pitch:4, falloff:6, dspread:0.54, grain:0.18 }],
+    ["sigla", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"sigla", mode:"plein", size:480, px:80, py:80 }],
+    ["segno", { format:"paysage", bg:"moon", ink:"red", fInk:"toner", sym:"segno", size:1100, px:-160, py:-30,
+      pitch:4, falloff:6, angle:75 }],
+    ["moon 01", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"luna", lit:0.3, size:520, px:60, py:60,
+      pitch:4.4, falloff:7 }],
+    ["balance 02", { format:"carre", bg:"night", ink:"silver", fInk:"silver", sym:"saldo", hours:-3, size:520, px:60, py:60,
+      mode:"inciso", guide:"concentric", epitch:4.2, eweight:3.4 }],
+    ["the month", { format:"carre760", bg:"night", ink:"moon", fInk:"moon", sym:"mese", size:700, px:30, py:30,
+      mode:"plein", fHours:true }],
+    ["decimal 1798", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"decimale", dhour:3.3, size:520, px:60, py:60,
+      mode:"inciso", guide:"parallel", eangle:30, epitch:3.6, eweight:3 }],
+    ["five days 1929", { format:"carre", bg:"moon", ink:"red", fInk:"toner", sym:"cinque", rest:2, size:520, px:60, py:60,
+      mode:"plein" }],
+    ["eight hours 1912", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"otto", share:2, size:520, px:60, py:60,
+      pitch:5, falloff:5, plate2:"registre", p2ink:"red", p2dx:-8, p2dy:6 }],
+    ["hecate", { format:"paysage", bg:"night", ink:"moon", fInk:"moon", sym:"ecate", lit:0.32, size:760, px:70, py:-60,
+      pitch:4.2, falloff:6 }],
+    ["aion", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"aion", sign:3, lit:0.6, size:560, px:40, py:40,
+      mode:"inciso", guide:"wave", epitch:4, eweight:3.2, eamp:2.5 }],
+    ["tide clock", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"marea", phase:0.3, size:520, px:60, py:60,
+      mode:"inciso", guide:"wave", epitch:3.6, eweight:3, eangle:0, eamp:3 }],
+    ["astrolabe", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"astrolabio", turn:0.12, size:560, px:40, py:40,
+      mode:"plein" }],
+    ["time card", { format:"ticket", bg:"moon", ink:"toner", fInk:"toner", sym:"cartellino", worked:17, seed:7,
+      size:620, px:-22, py:140, mode:"plein" }],
+    ["Split stencil · eight hours", {sym:"image", imgRef:"eight-hour-day", imgProcess:"stencil",
+      bg:"moon",ink:"toner",cutInk:"red",cutSlip:4,cutLevel:118,size:560,px:40,py:40}],
+    ["clepsydra · CC0", { sym:"image", imgRef:"clepsydra", format:"carre", bg:"moon", ink:"toner", fInk:"toner",
+      size:600, px:20, py:20, pitch:5, angle:15, dspread:0.6, grain:0.2, imgLo:0.1, imgHi:0.66 }],
+    ["calendar 1929 · PD", { sym:"image", imgRef:"soviet-calendar", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
+      size:860, px:20, py:-110, pitch:4.4, plate2:"separation", p2ink:"red", p2from:0.45 }],
+    ["eight hours · PD", { sym:"image", imgRef:"eight-hour-day", format:"carre", bg:"red", ink:"night", fInk:"night",
+      size:600, px:20, py:20, pitch:4.4, imgLo:0.2, imgHi:0.6 }],
+    ["hecate · PD", { sym:"image", imgRef:"hecate", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
+      size:640, px:0, py:0, pitch:5.4, angle:75, dspread:0.6 }],
+    ["aion · PD", { sym:"image", imgRef:"aion", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
+      size:640, px:0, py:0, pitch:6, imgLo:0.04, imgHi:0.52, plate2:"registre", p2ink:"red", p2dx:-6, p2dy:4 }],
+    ["commune 1871 · PD", { sym:"image", imgRef:"paris-commune", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
+      size:900, px:0, py:-130, pitch:5.4, dspread:0.66, grain:0.26 }]
   ];
 
   var panel = document.getElementById("panel"), rows = {}, groups = [], picker = null, lib = null;
@@ -977,7 +1009,7 @@
     var b = el("button", "pcard"); b.type = "button";
     var th = el("span", "th wait");
     b.appendChild(th); b.appendChild(el("b", null, p[0]));
-    pbuttons.push({ b: b, th: th, st: p[1], image: true, drawn: null });
+    pbuttons.push({ b: b, th: th, st: p[1], image: p[1].sym === "image", drawn: null });
     if (p[1].imgRef && !REFDATA[p[1].imgRef]) b.hidden = true;
     b.onclick = function () {
       remember(null);
@@ -1132,7 +1164,6 @@
   var modeBtns = [].slice.call(document.querySelectorAll("#modes button"));
   var lastBody = state.sym === "image" ? "figura" : state.sym;
   function setMode(m) {
-    if (m !== "image") return;   /* there is no other mode: every plate is a reference */
     if (m === "image") {
       if (state.sym === "image") return HELD.url ? undefined : openPicker();
       remember(null); lastBody = state.sym; state.sym = "image";
@@ -1151,6 +1182,7 @@
   });
 
   function sync() {
+    paintLayers();
     Object.keys(rows).forEach(function (id) {
       var r = rows[id], v = state[id], f = r.f;
       r.row.classList.toggle("hide", !M.visible(f, state));
@@ -1173,7 +1205,8 @@
       b.setAttribute("aria-pressed",
         (b.getAttribute("data-mode") === "image") === onImage ? "true" : "false");
     });
-    document.getElementById("presetsNote").textContent = "";
+    pbuttons.forEach(function (p) { p.b.hidden = p.image !== onImage; });
+    document.getElementById("presetsNote").textContent = onImage ? "for a photograph" : "for a shape";
     paintPicker();
     paintLib();
     document.getElementById("num").value = state.num;
@@ -1260,6 +1293,7 @@
       if (!quiet) {
         remember(null);
         if (state.sym !== "image") { state.sym = "image"; fitBox(); }
+        delete state.fragment; delete state.atlasPatch; delete state.otherParts; delete state.partIndex; delete state.atlasMask;
         state.imgName = HELD.name;
         state.imgRef = HELD.ref;
       }
@@ -1284,6 +1318,7 @@
     } catch (e) { try { localStorage.removeItem(KIMG); } catch (e2) {} }
   }
   function forgetImage() {
+    delete state.atlasPatch; delete state.fragment;
     HELD = { url: "", name: "", w: 0, h: 0, ref: "" };
     M.useImage(null);
     sendImage();
@@ -1292,6 +1327,13 @@
   }
   function paintPicker() {
     if (!picker) return;
+    if(state.atlasPatch && state.sym==="image"){
+      const patch=state.atlasPatch;
+      picker.card.classList.remove("none");picker.img.style.display="none";
+      picker.name.textContent=patch.title||patch.source;
+      picker.dim.textContent="Atlas · "+patch.w+"×"+patch.h+" · "+(patch.relation||"fragment");
+      picker.fit.hidden=false;picker.clear.hidden=false;return;
+    }
     var on = !!HELD.url;
     picker.card.classList.toggle("none", !on);
     picker.img.style.display = on ? "block" : "none";
@@ -1662,8 +1704,7 @@
   }
   document.getElementById("roll").onclick = function () {
     remember(null);
-    state = Object.assign(M.rollState(), { num: state.num, name: "pull" });
-    if (HELD.ref !== state.imgRef && REFDATA[state.imgRef]) { sync(); return loadRef(state.imgRef, true); }
+    state = Object.assign(M.rollState(), { num: state.num, name: "roll" });
     sync(); render(false); toast("pulled");
   };
 
@@ -1738,22 +1779,17 @@
       if (k >= states.length) return;
       var st = states[k], cell = document.createElement("div");
       cell.className = "ninecell";
-      pixelsOf(REFDATA[st.imgRef], function (img) {
-        try { cell.insertAdjacentHTML("afterbegin", M.compactDots(M.buildPlate(st, null, img).svg, 0)); }
-        catch (e) { cell.insertAdjacentText("afterbegin", "\u2014"); }
-      });
+      try { cell.innerHTML = M.compactDots(M.buildPlate(st).svg, 0); } catch (e) { cell.textContent = "—"; }
       var tag = document.createElement("span");
-      tag.className = "tag"; tag.textContent = PHASES[k] + " \u00b7 " + st.imgRef + " \u00b7 " + st.treat
-        + (st.doc !== "none" ? " \u00b7 " + st.doc : "");
+      tag.className = "tag"; tag.textContent = PHASES[k] + " \u00b7 " + st.sym
+        + (st.mode === "plein" ? " \u00b7 flat" : st.mode === "inciso" ? " \u00b7 engraved" : "");
       cell.appendChild(tag);
       cell.appendChild(el("span", "k", String(k + 1)));
       cell.tabIndex = 0;
       cell.onkeydown = function (ev) { if (ev.key === "Enter") cell.click(); };
       cell.onclick = (function (s2) {
-        return function () { remember(null); state = Object.assign(s2, { num: state.num, name: "pull" });
-          closeNine();
-          if (HELD.ref !== state.imgRef && REFDATA[state.imgRef]) { sync(); return loadRef(state.imgRef, true); }
-          sync(); render(false); toast("taken"); };
+        return function () { remember(null); state = Object.assign(s2, { num: state.num, name: "roll" });
+          closeNine(); sync(); render(false); toast("taken"); };
       })(st);
       nineGrid.appendChild(cell);
       k++;
@@ -1805,6 +1841,7 @@
     if (view.fitted) fit();
   };
   document.addEventListener("keydown", function (e) {
+    if(document.querySelector("dialog[open]"))return;
     if ((e.metaKey || e.ctrlKey) && (e.key === "z" || e.key === "Z")) {
       e.preventDefault(); return step(e.shiftKey ? 1 : -1);
     }
@@ -1849,17 +1886,152 @@
     document.getElementById("moonglyph").innerHTML = moonGlyph(t.lit, t.side);
     document.getElementById("moonnowt").textContent = "BLN " + t.bln + " \u00b7 " + PHASES[Math.round(t.age * 8) % 8];
     document.getElementById("moonnow").onclick = function () {
-      var n = tonight();
-      toast("lunation " + n.bln + " \u00b7 " + Math.round(n.age * 29.53 * 10) / 10 + " days old \u00b7 lit " + n.lit.toFixed(2));
+      var n = tonight(), lit = Number(n.lit.toFixed(2));
+      remember(null);
+      if (["luna", "ecate", "aion"].indexOf(state.sym) >= 0) { state.lit = lit; if (state.sym === "luna") state.side = String(n.side); }
+      else if (state.sym === "saldo") { state.sym = "luna"; state.lit = lit; state.side = String(n.side); }
+      else if (state.sym !== "image" && state.sym !== "none") { state.shade = true; state.shLit = lit; state.shSide = String(n.side); }
+      sync(); render(false); toast("tonight: lit " + lit);
     };
   })();
 
+  const atlasWindow=document.getElementById("atlasWindow"), atlasFrame=document.getElementById("atlasFrame");
+  function paintLayers(){
+    const visible=state.sym==="image" && !!state.atlasPatch;
+    document.getElementById("layerTools").hidden=!visible;
+    if(!visible)return;
+    const parts=M.atlasParts(state), index=state.partIndex||0;
+    const select=document.getElementById("layerSelect");
+    select.replaceChildren(...parts.map((p,i)=>new Option((i+1)+" · "+(p.atlasPatch.title||p.atlasPatch.source),i)));
+    select.value=index;
+    document.getElementById("layerBack").disabled=index===0;
+    document.getElementById("layerFront").disabled=index===parts.length-1;
+    document.getElementById("layerRemove").disabled=parts.length<2;
+    document.getElementById("layerAngle").value=state.turnDegrees||0;
+    document.getElementById("layerMirror").checked=!!state.mirrorX;
+  }
+  function changePart(action,value){
+    const parts=M.atlasParts(state), old=state.partIndex||0;
+    if(!parts.length)return;
+    let index=old;
+    if(action==="select")index=value;
+    if(action==="move"){
+      index=old+value;
+      if(index<0||index>=parts.length)return;
+      parts.splice(index,0,parts.splice(old,1)[0]);
+    }
+    if(action==="remove"){if(parts.length<2)return;parts.splice(old,1);index=Math.min(old,parts.length-1);}
+    M.selectPart(state,parts,index,M.DEFAULTS);sync();render(false);remember(null);
+  }
+  document.getElementById("layerSelect").onchange=e=>changePart("select",Number(e.target.value));
+  document.getElementById("layerAdd").onclick=()=>document.getElementById("openAtlas").click();
+  document.getElementById("layerBack").onclick=()=>changePart("move",-1);
+  document.getElementById("layerFront").onclick=()=>changePart("move",1);
+  document.getElementById("layerRemove").onclick=()=>changePart("remove");
+  document.getElementById("layerAngle").onchange=e=>{state.turnDegrees=Number(e.target.value)||0;sync();render(false);remember(null);};
+  document.getElementById("layerMirror").onchange=e=>{state.mirrorX=e.target.checked;sync();render(false);remember(null);};
+  const maskDialog=document.getElementById("maskWindow"), maskCanvas=document.getElementById("maskCanvas");
+  let maskBytes, maskGray;
+  function paintMask(){
+    const ctx=maskCanvas.getContext("2d"), image=ctx.createImageData(maskCanvas.width,maskCanvas.height);
+    for(let i=0;i<maskBytes.length;i++){
+      const v=maskGray.charCodeAt(i);
+      image.data.set(maskBytes[i]?[240,97,91,255]:[v,v,v,255],i*4);
+    }
+    ctx.putImageData(image,0,0);
+  }
+  document.getElementById("layerMask").onclick=()=>{
+    const p=state.atlasPatch;maskCanvas.width=p.w;maskCanvas.height=p.h;
+    maskGray=atob(p.gray);maskBytes=new Uint8Array(maskGray.length);
+    if(state.atlasMask)maskBytes.set(Uint8Array.from(atob(state.atlasMask),v=>v.charCodeAt(0)));
+    paintMask();maskDialog.showModal();
+  };
+  function dab(e){
+    const box=maskCanvas.getBoundingClientRect(),w=maskCanvas.width,h=maskCanvas.height;
+    const x=(e.clientX-box.left)*w/box.width,y=(e.clientY-box.top)*h/box.height;
+    const radius=Number(document.getElementById("brushRadius").value),value=document.getElementById("maskRestore").checked?0:1;
+    for(let j=Math.max(0,Math.floor(y-radius));j<Math.min(h,y+radius);j++)
+      for(let i=Math.max(0,Math.floor(x-radius));i<Math.min(w,x+radius);i++)
+        if((i-x)**2+(j-y)**2<=radius**2)maskBytes[j*w+i]=value;
+    paintMask();
+  }
+  maskCanvas.onpointerdown=e=>{maskCanvas.setPointerCapture(e.pointerId);dab(e);};
+  maskCanvas.onpointermove=e=>{if(maskCanvas.hasPointerCapture(e.pointerId))dab(e);};
+  document.getElementById("maskApply").onclick=()=>{
+    state.atlasMask=btoa(String.fromCharCode(...maskBytes));maskDialog.close();sync();render(false);remember(null);
+  };
+  document.getElementById("maskCancel").onclick=()=>maskDialog.close();
+  function inspectAtlas(){
+    if(state.atlasPatch)atlasFrame.contentWindow.postMessage({type:"moonlight:inspect",fragment:state.atlasPatch},"*");
+  }
+  document.getElementById("openAtlas").onclick=e=>{
+    e.preventDefault();atlasWindow.showModal();
+    if(!atlasFrame.hasAttribute("src"))atlasFrame.src="atlas.html";
+    else inspectAtlas();
+  };
+  document.getElementById("closeAtlas").onclick=()=>atlasWindow.close();
+  function useAtlas(data){
+    if (!data || !Number.isInteger(data.w)||!Number.isInteger(data.h)||data.w<1||data.h<1||
+        data.w>256||data.h>256||typeof data.gray!=="string"||data.gray.length!==4*Math.ceil(data.w*data.h/3))return;
+    if(atob(data.gray).length!==data.w*data.h)return;
+    remember(null);
+    const parts=state.sym==="image"?M.atlasParts(state):[];
+    const fit=state.sym!=="image";
+    const stock=parts.length?state.bg:"moon";
+    delete state.atlasMask;state.turnDegrees=0;state.mirrorX=false;
+    delete state.fragment;
+    Object.assign(state,{sym:"image",imgRef:"",imgName:data.source+".png",atlasPatch:data,
+      imgProcess:"stencil",cutLevel:data.threshold,cutSlip:3,cutInk:"red",imgInvert:false,ink:"toner",bg:stock});
+    if(fit)fitBox();
+    if(parts.length){
+      state.size=Math.round(Math.min(M.sheetOf(state).w,M.sheetOf(state).h)*.48);
+      state.px+=24;state.py+=24;
+    }
+    state.otherParts=parts;state.partIndex=parts.length;
+    remember(null);
+    activeTab="image"; sync();render(false);
+  }
+  window.addEventListener("message",e=>{
+    if(e.source!==atlasFrame.contentWindow)return;
+    if(e.data?.type==="moonlight:ready")inspectAtlas();
+    if(e.data?.type==="moonlight:close")atlasWindow.close();
+    if(e.data?.type==="moonlight:print"){useAtlas(e.data.data);atlasWindow.close();}
+  });
+  const query = new URLSearchParams(location.hash.slice(1));
+  if(query.has("sign")){
+    const signs=/* @signs */ {};
+    const id=query.get("sign");
+    if(Object.hasOwn(signs,id)){
+      state=Object.assign({},M.DEFAULTS,signs[id]);activeTab="image";
+      try{history.replaceState(null,"",location.pathname+location.search);}catch{}
+    }
+  }
+  if (query.has("fragment")) {
+    try {
+      const fragment = JSON.parse(query.get("fragment"));
+      const ref = M.REFS.find(r => r.slug === fragment.source);
+      const rect = fragment.rect;
+      if (ref && REFDATA[ref.slug] && Array.isArray(rect) && rect.length === 4 &&
+          rect.every(Number.isInteger) && rect[0] >= 0 && rect[1] >= 0 &&
+          rect[2] > 0 && rect[3] > 0 && rect[0]+rect[2] <= ref.w && rect[1]+rect[3] <= ref.h) {
+        state = Object.assign({}, M.DEFAULTS, {sym:"image", imgRef:ref.slug, imgName:ref.slug+".png",
+          name:ref.slug, fragment, bg:"moon", ink:"toner"});
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        fitBox();
+      }
+    } catch (e) { toast("Invalid atlas fragment"); }
+  }
   press = startPress();
   remember(null);
   /* the image the last visit left behind */
   var stored = null;
   try { stored = JSON.parse(localStorage.getItem(KIMG) || "null"); } catch (e) {}
-  if (state.sym === "image" && state.imgRef && REFDATA[state.imgRef]) {
+  if(query.has("patch")){
+    try{useAtlas(JSON.parse(query.get("patch")));history.replaceState(null,"",location.pathname+location.search);}
+    catch{toast("Invalid atlas transfer");}
+  }
+  if(state.sym==="image" && state.atlasPatch){sync();render(false);}
+  else if (state.sym === "image" && state.imgRef && REFDATA[state.imgRef]) {
     adopt(REFDATA[state.imgRef], state.imgRef + ".png", true, state.imgRef);
     sync();
   } else if (stored && stored.url) {
