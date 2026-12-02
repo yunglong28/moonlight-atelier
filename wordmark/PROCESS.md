@@ -1,153 +1,101 @@
-# How the Moonlight Time Exchange identity was made
+# Moonlight Time Exchange: how the identity was made
 
-The identity of Moonlight Time Exchange, the time bank of the Solidarity
-Economies Lab (transmediale 2027), was made in two days, 1 and 2 December
-2026, by Ale (Alessandro Y. Longo) working with Claude. Ale set the direction
-and judged every round; Claude wrote the code, printed the proofs and kept
-the record. This file explains the method, what changed between the first
-attempt and the result, and how the work relates to Minor Index, the identity
-it grew out of. Where the files are and how to rebuild them is in
-`README.md`.
+Moonlight Time Exchange is the time bank of the Solidarity Economies Lab, one of the Lattice Labs of transmediale 2027. Its identity was made in two days, on 1 and 2 December 2026. I set the direction and judged every round; Claude wrote the code, printed the proofs and kept the record. This file explains what we did, why the first day went nowhere and the second did, and how the whole thing works under the hood. Where the files are and how to rebuild them is in `README.md`.
 
-## The result
+The result, in short: a wordmark whose letters sit halfway between the pixel typeface ADAXI and a plain grotesque, with four letters turned into signs (a full moon for each O, an hourglass for the I, two crescents back to back for the X, an eye in the A), held inside the precession of the Moon's orbit. Around it, a palette of Lilac `#BB80E7` and Acid `#A3E20B` on Night `#0C0E13` or Paper `#ECE8DD`; twelve posters built on images of time, labour, money and the Moon; a typeface, MTE Moonlight, in two styles; a web atelier where the group prints new posters with the same press; vectors and a plugin for Figma.
 
-- **The mark**: MOONLIGHT TIME EXCHANGE in letters halfway between ADAXI and a
-  grotesque, four letters replaced by signs (a full moon for each O, an
-  hourglass for the I, two crescents back to back for the X, an eye in the A),
-  inside the precession of the Moon's orbit, all drawn as contour lines.
-- **The palette**: Lilac `#BB80E7` and Acid `#A3E20B`, on Night `#0C0E13` or
-  Paper `#ECE8DD`.
-- **Twelve posters**: one image each, about time, work, money or the Moon,
-  redrawn as stencil or engraving, with the mark on a cut-out halo.
-- **The typeface MTE Moonlight**, Solid and Contour, with the signs as a
-  stylistic set.
-- **The atelier**: a web page where the group makes new posters with the same
-  press, and exports them as SVG, PNG or vectors for Figma.
-- **Figma**: light, named vectors of every asset, and a local plugin that
-  builds components and a poster template.
+## In the fog
 
-## What changed since the first logo
+The first atelier borrowed its logic from Minor Index, the identity I made for the film AUTOPHAGIE. There, every form is a body drawn as a distance field (a sun, a cell, a seed head) and pulled through a halftone press. We did the same here: a moon, some cells, rays, trim marks and registration crosses around the sheet. The references I had gathered for the Lab, a whole iconography of time (Hecate, Aion, the IWW eight-hour clock, the Soviet calendar of 1929, Owen's labour notes), were loaded next to the bodies. They never shaped them.
 
-The first day produced an atelier and nothing the group could use. The
-second produced the identity. The difference is not more code: it is where
-the forms come from, and how decisions were taken.
+My verdict was blunt: it looked like Minor Index, it showed a moon and little else, and the references and the forms lived in two separate rooms. The problem was not technical. The machine had no subject. It generated geometry and then decorated it with the material that should have been its origin.
 
-### Phase 0: a machine with no subject
+## Every plate is a reference worked over
 
-The first atelier reused the logic of Minor Index: bodies drawn as distance
-fields (a moon, cells, rays), a halftone press, trim and registration marks
-around the sheet. The reference images Ale had gathered (esoteric and
-communist iconography: Hecate, Aion, the IWW eight-hour clock, the 1929
-Soviet calendar) were loaded beside the bodies but did not shape them.
+The first real decision was to invert the flow. A plate now starts from an image, and the press only exists to rework it. The image is read (how dark is dark, how much each point is measured against its neighbours), redrawn by a treatment (stencil, contour, engraving, screen), optionally cut by a time document laid over it (the 1929 calendar with its rest day, the punch card, the decimal day of the Revolution, the three eights of the labour movement, the ledger), and printed in two inks. The distance-field bodies left, together with all the furniture around the sheet. This engine still prints everything that follows.
 
-Ale's verdict was direct: it looked too much like Minor Index, it showed
-only a moon shape, and the references and the forms were "disconnected". The
-diagnosis: the identity was being generated from geometry, and the subject of
-the project (time as labour, ritual and orbit) only decorated it.
+## Five rounds for one mark
 
-### Phase 1: the references become the forms
+The wordmark came out of five rounds. Each ended with a contact sheet; my answer became the brief of the next one.
 
-The atelier was rebuilt around one rule: **every plate is a reference worked
-over**. An image passes through a reading (lights, darks, local contrast), a
-treatment (stencil, contour, engraving, screen), optionally a time document
-laid over it (the 1929 calendar, the punch card, the decimal day, the three
-eights, the ledger) and two inks. The distance-field bodies and all the sheet
-furniture were removed. This is the engine the posters and the atelier still
-use.
+I started by asking for MOONLIGHT TIME EXCHANGE in Arial, traced in the contour style of the Thoth plate, the one I liked. It worked as a style and said nothing as a sign. So I asked for something crazier: inspired by ADAXI, a pixel typeface I had found, but not identical to it, somewhere in between. Each letter became a fifty-fifty blend of ADAXI and the grotesque, and four letters were replaced by signs taken from the references. That was the turn. Then we laid the mark over the reference images, with and without an ellipse, and the clock and the gods emerged as the two directions. Then I asked for the clock, the clock cut into parts, the gods, and warned about legibility: the mark got fewer and thicker lines and a halo cut out of the image in the ground colour, so that no picture ever runs through the letters. Then I said there were too many plates and too much lettering in them: we cut to six, one image each, each explained, and the ellipse gave way to an image of the Moon's orbit precession, with the Earth in the gap after TIME and the orbits stopping short of the letters.
 
-### Phase 2: the wordmark, in five rounds
+Two last decisions closed the mark. The red was too heavy for the group: Lilac and Acid replaced it, tested against every ground (they work on Night and on Paper, never on each other). And the first O of MOONLIGHT, a crescent until then, became a full moon like the second.
 
-Each round was a contact sheet Ale looked at, and his answer set the next
-round.
+## From files to a system
 
-1. **Arial in the contour style of the Thoth plate**: Ale liked the style.
-2. **"Crazier", inspired by ADAXI but not the same**: each letter became a
-   50/50 blend of ADAXI and the grotesque, computed on distance fields, and
-   four letters became signs from the references. This was the turn: "finally
-   we are onto something".
-3. **The mark over the reference images**, with and without an ellipse: the
-   clock and the gods emerged as directions.
-4. **The clock, the clock in parts, the gods, "careful with legibility"**:
-   the mark got fewer, thicker contour lines and a knockout in the ground
-   colour, so the image never runs through the letters.
-5. **"Too many, too much lettering"**: six posters, one image each, explained
-   one by one. The ellipse became Ale's own image of the Moon's orbit
-   precession, with the Earth in the gap after TIME and the orbits stopping
-   short of the letters.
+Once the mark held, the work changed nature: it had to become usable by people who were not in the room. The scripts moved into the repository, with relative paths and a number each; `make.sh` runs them in order, and a rebuild gives the same files byte for byte, which we checked on two machines. The posters went from six to twelve, adding images that are not clocks: Thoth and Seshat, Owen's two-hour labour note, and three images from the Lab's are.na board (Chang'e holding the moon rabbit, the Six of Pentacles, the hourglass spider). Every image carries its source and licence, and the internal ones are marked as internal wherever they appear. Then came a PDF of the proofs, light vectors with named layers for Figma, a Figma plugin, the typeface, and the atelier rebuilt on the final style with the interface of the Minor Index atelier.
 
-Then two decisions closed the mark: the red was "too heavy" and gave way to
-Lilac and Acid (tested against every ground: they never sit on each other),
-and the first O of MOONLIGHT became a full moon like the second.
+What made the difference fits in a few sentences. We started from the subject, so the code serves the images instead of replacing them. Each round produced few pieces, judged on sight, and my words turned into constraints ("too many", "careful with legibility", "this red is too heavy"). Legibility became a set of rules instead of a matter of taste. A decision is a number in a script, never a retouch: `posters.js` describes the twelve posters once, and the SVGs, the proofs, the Figma bundle and the atelier's presets all read that one file. And the licences were tracked from the start, so a poster can be published or kept internal knowingly.
 
-### Phase 3: from files to a system
+## How it works
 
-Once the mark was fixed, the work turned to making it usable by others:
+This part is technical. It describes each step in the order the scripts run it, with the reasoning behind each choice.
 
-- the scripts were moved into the repo with relative paths and numbered
-  steps, each opening with a comment that says what it does and which numbers
-  to change; `make.sh` runs them in order, and a rebuild gives the same files
-  byte for byte, checked on two machines;
-- the posters went from 6 to 12, with images that are not clocks, including
-  Thoth, Seshat, Owen's labour note and three images from the are.na board;
-- every image carries its source and licence, and the internal ones are
-  marked as such everywhere they appear;
-- a PDF of the proofs, light vectors for Figma with named layers, and a
-  Figma plugin;
-- the typeface, and the atelier rebuilt on the last style with the interface
-  of the Minor Index atelier.
+### A letter as a distance field
 
-### What made the difference
+The letters are not drawn in a font editor. Each glyph is rendered twice as a black-and-white image, 300 pixels tall at cap height: once in ADAXI, once in Liberation Sans Bold (the grotesque: same shapes as Arial, but under a licence that allows derived work). Each image becomes a signed distance field: for every pixel, the distance to the nearest edge of the letter, negative inside, positive outside. A distance field is a better material than an outline because two of them can be averaged. The blended letter is simply
 
-- **Start from the subject.** The forms come from the iconography of time,
-  labour and the Moon; the code serves the images instead of replacing them.
-- **Few pieces, judged on sight.** Every round ended in a contact sheet, and
-  Ale's words became constraints: "too many", "careful with legibility",
-  "this red is too heavy".
-- **Legibility as rules, not taste**: a halo under the mark, fewer and
-  thicker lines, a table of which colour may sit on which.
-- **A decision is a number in a script**, never a retouch: `posters.js` holds
-  the twelve posters once, and the SVGs, proofs, Figma bundle and atelier
-  presets all read it.
-- **Licences from the start**, so a poster can be published or kept internal
-  knowingly.
+    field = (1 − T) · field_ADAXI + T · field_grotesque,   with T = 0.5
 
-## Similar to Minor Index, and different
+and its shape is wherever the result is below zero. With T = 0 you get ADAXI, with T = 1 the grotesque; at 0.5 the pixel steps of ADAXI survive, softened, and its epsilon-shaped E comes through.
+
+The signs are distance fields too, built from geometry. The full moon is a disc. The hourglass is two triangles meeting at a neck. The crescents are two moon phases with 16% of the disc lit, set back to back. The eye is the blended A with a lens cut out of its counter and a pupil inside. Because everything is a field, a sign sits in a line of letters with the same weight and the same edges as its neighbours. (`1-letters.py`)
+
+### The orbit around the mark
+
+The orbit is the image of the Moon's orbit precession I provided, 330 by 287 pixels: several turns of the orbit, each rotated a little. It is enlarged ten times, blurred very slightly so the enlargement does not show its pixels, and cut into black and white at a brightness threshold. The Earth is found as the centre of the image's blue pixels and placed at a fixed point after the word TIME. Then the letters are grown by 45 pixels, and every orbit line inside that zone is erased: the orbits stop before they touch a letter. The result is one black-and-white mask of the whole mark. (`2-mark.py`)
+
+### Reading an image
+
+The press never sees colours, only how much ink each point should hold. To decide, it first guesses what the ground of the picture is, from the average of the pixels along its border: the figure is whatever differs from that ground, which lets a dark statue on a light wall and a light drawing on dark paper both come out as figures. Then each point is measured against its surroundings (a blur of a fourteenth of the picture's size is subtracted from it: this is the "local contrast" slider), so that an unevenly lit photograph still separates into figure and ground. Three settings shape the result: "lights" (how dark a point must be to take any ink), "darks" (how dark to take all of it) and "midtones" (a gamma curve in between). A last blur, "soften", trades detail for mass.
+
+### Four ways to print
+
+The stencil cuts the reading at a threshold and keeps what lies above it as flat shapes; with two tones, a second cut at 55% of the threshold prints underneath in the second ink, like the second drum of a risograph. The contour draws the reading's level lines, the same lines a map draws for altitude. The engraving lays guide lines (parallel, wavy, or concentric rings) and makes each line wider where the image is darker, the way a banknote is engraved. The screen does the same with dots on an angled grid, the way a photocopier does.
+
+All four turn a grid of values into vector shapes with the same algorithm, marching squares: the picture is divided into small cells, and in each cell the algorithm decides where the threshold passes through and draws that segment; joined, the segments form closed outlines. This is why every poster is a true vector file and can be scaled to any size. (`engine/_studio.js`, `engine/_trace.js`)
+
+### The mark on a poster
+
+On a poster, the mark's mask is placed in a box and traced as contour lines: three levels, 2.8 pixels wide. Under it goes the halo: the same mask grown by 22 pixels, filled in the ground colour, so the image underneath stops at a clean edge around the letters. Positions, sizes, inks and crops of the twelve posters are numbers in `posters.js`. (`3-plates.js`)
+
+### Light vectors for Figma
+
+The traced outlines carry a point every pixel or two: exact, but up to 5 MB per file, too heavy for Figma. Each outline is redrawn with the Douglas-Peucker algorithm: keep the two ends of a line, find the point farthest from the straight segment between them, and keep it only if it lies farther than a tolerance (0.45 to 0.6 pixels here, invisible at poster size); repeat on each half. The 22 MB of SVGs became 2.2 MB. Each part also receives a name Figma shows as a layer: Ground, Ink Lilac, Ink Paper, Halo, Mark. (`7-vectors.py`)
+
+The Figma plugin runs inside the Figma desktop app, so it needs no network and no account connection. It reads one bundle with every asset and builds pages, colour variables, a Mark component with two properties (ink and halo), twelve Background components with their licences in the description, and a Poster template whose background, format and texts are changed from the side panel. (`figma/`)
+
+### The typeface
+
+MTE Moonlight uses the same blended fields as the mark, for every capital, figure, punctuation mark and accent. To turn a field into a font, its outline is traced at the zero level with sub-pixel precision, simplified with the same Douglas-Peucker step, scaled to 1000 units per em with the cap height at 700, and written as a TrueType file with fontTools. Outer contours run clockwise and holes counter-clockwise, as TrueType requires; to know which is which, each contour is checked for how many other contours contain it. Accents come from the grotesque: the accented letter minus its base letter leaves the accent alone, which is then laid on the blended letter. Where ADAXI has no glyph (the slash, the euro sign, some accents), the grotesque is used alone.
+
+The Contour style draws the edge of each letter as a line, plus a second line inside: two bands of the field, one around zero and one around minus fifteen pixels. In a thin stem the inner band would merge into a blot, so it is kept only where the stem is deep enough to hold it, a depth measured by taking the minimum of the field in the neighbourhood. The signs live in the font as alternates, switched on by the OpenType feature `ss01`: in Figma, Type details, Stylistic sets, Set 1. (`8-typeface.py`)
+
+### The atelier
+
+The atelier is a static web page: no server computes anything. The engine, written for Node, is wrapped for the browser (each module in its own scope, with a small `require` that hands it the modules already loaded) and runs in a Web Worker, so the sliders stay responsive while a poster is redrawn, which takes between 0.07 and 0.4 seconds. The settings of a poster are kept as fractions of the sheet (the mark at 3% from the left, 71% of the width), so a layout survives a change of format. Text is set with the MTE Moonlight files through opentype.js, glyph by glyph, and exported as outlines, so an exported SVG shows the right letters on a machine without the font. The twelve presets are read from `posters.js`: the atelier and the poster files cannot drift apart. (`atelier-page.html`, `9-atelier.js`)
+
+### How we checked
+
+Every change was rendered and looked at before I saw it: the contact sheets were the actual files, opened in a headless browser. Every rebuild was compared byte for byte with the previous one. The atelier was tested by a script that clicks through it in a browser and reports every error. What could not be tested is written down: the Figma plugin has run against a simulation of Figma's programming interface, not inside Figma.
+
+## Minor Index and Moonlight
+
+The two identities share a conviction: an identity is a small machine that prints plates, not a logo with variations. They share the atelier's interface (the bar with Presets, Nine, Roll and Export, the numbered sections on the right) and the rule that every file is rebuilt identically from its sources. They differ in where the forms come from. In Minor Index the forms are bodies invented as distance fields, and the press makes them look printed. In Moonlight the forms come from images that already carry meaning, and the press translates them; the distance field survives only in the letters, where it blends two typefaces into a third.
 
 | | Minor Index | Moonlight Time Exchange |
 |---|---|---|
-| Project | visual identity of the film AUTOPHAGIE | visual identity of a time bank for artists |
-| Principle | "a small machine that prints plates" | the same machine, aimed at images |
-| Where forms come from | bodies as distance fields: the sun, the cell, the seed head, the spiral | reference images (gods, clocks, labour notes, the Moon) read and redrawn by the press |
-| Distance fields used for | every body and the lettering | the letters of the mark and the typeface, blending two fonts |
-| The mark | the eight-armed mark, retired; the cell or the sun in its place | the wordmark with signs, inside the Moon's orbit |
-| Press | halftone in two plates (toner at 15°, blu at 75°) plus a fluo swipe | stencil, contour, engraving or screen, in two inks |
+| Project | identity of the film AUTOPHAGIE | identity of a time bank for artists |
+| Origin of forms | bodies as distance fields: sun, cell, seed head, spiral | reference images read and redrawn by the press |
+| Distance fields | every body and the lettering | the letters of the mark and the typeface |
+| Mark | the eight-armed mark, retired; the cell or the sun | the wordmark with signs, inside the Moon's orbit |
+| Press | halftone in two plates, toner at 15° and blu at 75°, plus a fluo swipe | stencil, contour, engraving or screen, in two inks |
 | Palette | toner, blu, fluo | Lilac, Acid, Night, Paper |
-| Typeface | drawn alphabet as a distance field; screened, over-inked and knocked-out versions as fonts; a variable family | ADAXI and Liberation Sans blended; Solid and Contour; signs under `ss01` |
-| Output | numbered plates, each reproducible from its seed | posters, assets and vectors for Figma, each reproducible from `posters.js` |
-| Atelier | Sheet, Shape, Distortion, Print, Text, Marks | Sheet, Image, Treatment, Colour, Mark, Text |
-| Shared by both | the bar with Presets, Nine, Roll, Export; numbered sections; byte-for-byte rebuilds; one source for code and page | |
+| Typeface | drawn alphabet as a field; screened, over-inked and knocked-out cuts; a variable family | ADAXI and the grotesque blended; Solid and Contour; signs under `ss01` |
+| Atelier sections | Sheet, Shape, Distortion, Print, Text, Marks | Sheet, Image, Treatment, Colour, Mark, Text |
+| Source of truth | one seed per numbered plate | `posters.js` for the twelve posters |
 
-## How the work was done
+## Still open
 
-1. **Read before writing.** Existing files, the other session's work in the
-   same repo, the are.na board synced in `NUOVE REF/`.
-2. **Build, render, look.** Every change was rendered in headless Chrome and
-   looked at before it was shown; the proofs Ale saw were the files.
-3. **Verify, then report.** Rebuilds were compared byte for byte; the atelier
-   was tested in a browser; what could not be tested (the Figma plugin inside
-   Figma, saving files from claude.ai) is said in the README.
-4. **Ask before deciding scope.** Branches, what goes public, the typeface's
-   style and coverage were Ale's calls.
-5. **Never overwrite others' work.** When the redesign overwrote the other
-   session's atlas, it was recovered byte for byte and the redesign moved to
-   its own branch.
-
-## Open questions
-
-- The licence of ADAXI, for a logo and for a derived typeface.
-- The source and licence of the Moon's orbit image in the mark.
-- The share-alike images (posters 2, 6, 7, 8, 9): credit their authors and
-  release those posters under the same licence, or keep them internal.
-- The hourglass spider photo (poster 12): rights unknown.
-- The Figma plugin has been run against a simulation of the Figma API, not
-  inside Figma.
+The licence of ADAXI, for a logo and for a derived typeface, is still to be checked. So are the source and licence of the orbit image inside the mark. Posters 2, 6, 7, 8 and 9 use share-alike images: published, they need their authors credited and the posters released under the same licence. The photograph of the hourglass spider, poster 12, has no known author. None of this blocks the work inside the Lab; all of it has to be settled before the identity speaks in public.
