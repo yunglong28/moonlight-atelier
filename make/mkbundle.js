@@ -23,9 +23,10 @@ const { REFS } = require("../lib/_refs.js");
 
 /* in dependency order */
 const SRC = ["_core.js", "_press.js", "_field.js", "_furniture.js", "_bodies.js", "_marks.js", "_figures.js",
-  "_engrave.js", "_trace.js", "_bank.js", "_raster.js", "_refs.js", "_studio.js"];
+  "_engrave.js", "_trace.js", "_stencil.js", "_layers.js", "_bank.js", "_editions.js", "_raster.js", "_refs.js", "_studio.js"];
 /* what the page gets on window.MOONLIGHT */
 const EXPOSE = {
+  "_layers.js": ["atlasParts","selectPart"],
   "_core.js": ["INK", "DISPLAY", "TEXT", "n", "rng", "svg", "G"],
   "_raster.js": ["screenImage", "bbox"],
   "_studio.js": ["PARAMS", "FIELDS", "DEFAULTS", "SHEETS", "INKS", "REFS", "SOURCE", "inkOf", "isInk", "refOf",
@@ -87,11 +88,27 @@ function build(o) {
   const worker = readSrc(path.join("site", "press.worker.js"));
   /* one self-contained file, the press carried inside it and started from a
      blob, so the atelier works opened straight off the disk */
+  const family=require("./signs/family.js");
+  const signs=Object.fromEntries(Object.keys(family.examples).map(id=>[id,family.stateFor(id)]));
   const page = readSrc(path.join("site", "atelier.html")).replace(/^ *\/\* @INK[^\n]*\n/m, inkCSS + "\n")
+    .replace("/* @signs */ {}",()=>JSON.stringify(signs))
     .replace('<script src="_bundle.js"></script>', `<script>\n${inTag(b)}\n</script>`)
     .replace('<script id="press-worker" type="text/plain"></script>',
       `<script id="press-worker" type="text/plain">\n${inTag(b + "\n" + worker)}\n</script>`);
-  return { "index.html": page, "refs.js": refsJS(opt.publicOnly) };
+  const catalogue = REFS.filter(r => !opt.publicOnly || r.public);
+  const cuts = ["punch-card","receipt-roll","ink-stamp","open-palm","hour-slip","transfer-arrow"].map(slug=>({
+    slug:"cut-"+slug,title:slug.replaceAll("-"," "),licence:"Moonlight Atelier · original drawing",
+    image:"data:image/svg+xml;base64,"+fs.readFileSync(path.join(ROOT,"site/cuts",slug+".svg")).toString("base64")
+  }));
+  const identity=readSrc("site/identity.css");
+  const atlas = readSrc("site/atlas.html").replace("/* @identity */",()=>identity)
+    .replace("/* @cuts */ []", () => JSON.stringify(cuts))
+    .replace("/* @catalogue */ []", () => JSON.stringify(catalogue))
+    .replace("/* @stencil */", () => readLib("_stencil.js").replace(/^const .*require.*$/m,"").replace(/^module.exports = .*$/m,""))
+    .replace("/* @trace */", () => inTag(readLib("_trace.js")
+      .replace('const { n } = require("./_core.js");', 'const n = v => Math.round(v * 100) / 100;')
+      .replace(/^module.exports = .*$/m, "")));
+  return { "signs.html": family.proof(identity), "index.html": page, "refs.js": refsJS(opt.publicOnly), "atlas.html": atlas };
 }
 
 module.exports = { build, bundle, EXPOSE, SRC };

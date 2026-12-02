@@ -203,7 +203,7 @@
      map of the whole plate: a mark beside a section says something in it has
      been moved off its default, so nothing changed is ever out of sight. */
   .panel { background:var(--surface); border-left:1px solid var(--rule); min-height:0;
-           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; min-width:0; }
+           display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; min-width:0; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:10px 12px 0; }
   .modes button { display:flex; align-items:center; justify-content:center; gap:7px; height:30px;
                   border:1px solid var(--rule); background:var(--surface); font-size:11px; font-weight:600;
@@ -444,6 +444,7 @@
     .stats span:nth-child(n+3) { display:none; }
   }
   option { background:#12141a; color:#e7e3d8; }
+  .modes[hidden] { display:none; }
   .moonnow { display:flex; align-items:center; gap:8px; padding:0 12px; border:0; border-left:1px solid var(--hair); background:transparent;
              font-size:10.5px; font-weight:600; font-stretch:112%; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
   .moonnow:hover { color:var(--text); }
@@ -466,7 +467,7 @@
     <button class="b ghost icon" id="undo" title="undo (⌘Z)" aria-label="undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
     <button class="b ghost icon" id="redo" title="redo (⇧⌘Z)" aria-label="redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 13.5 7 10 10.5"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
   </div>
-  <button class="moonnow" id="moonnow" type="button" title="tonight's moon — click to lay it on the body"><svg viewBox="0 0 16 16" aria-hidden="true" id="moonglyph"></svg><span id="moonnowt">—</span></button>
+  <button class="moonnow" id="moonnow" type="button" title="tonight's moon: the lunation number and the phase"><svg viewBox="0 0 16 16" aria-hidden="true" id="moonglyph"></svg><span id="moonnowt">—</span></button>
   <div class="spacer"></div>
   <div class="acts make">
     <div class="menuwrap">
@@ -519,7 +520,7 @@
     </div>
   </div>
   <aside class="panel" id="panelwrap">
-    <div class="modes" id="modes" role="group" aria-label="what the plate is made from">
+    <div class="modes" id="modes" hidden role="group" aria-label="what the plate is made from">
       <button type="button" data-mode="body" aria-pressed="true">Body</button>
       <button type="button" data-mode="image" aria-pressed="false">Reference <kbd>I</kbd></button>
     </div>
@@ -569,7 +570,7 @@
     return;
   }
   var REFDATA = window.MOONLIGHT_REFS || {};
-  var KEY = "moonlight-atelier-v1", KIMG = "moonlight-atelier-image";
+  var KEY = "moonlight-atelier-v3", KIMG = "moonlight-atelier-image";
   var state = Object.assign({}, M.DEFAULTS, { name: "untitled" });
   try { var kept = localStorage.getItem(KEY); if (kept) state = Object.assign(state, JSON.parse(kept)); } catch (e) {}
   /* the image the press currently holds. A photograph is not a plate setting:
@@ -577,49 +578,43 @@
      code, and is kept beside them under its own key. */
   var HELD = { url: "", name: "", w: 0, h: 0, ref: "" };
 
-  /* starting points: one per family of body, each taken off a plate that
-     exists or off a reference it was drawn from; the last ones are the
-     library itself, through the press */
+  /* starting points: each is a reference worked over, never a shape drawn
+     from nothing. Public domain and CC0 first. */
   var PRESETS = [
-    ["figura 28", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"figura", size:560, px:40, py:40,
-      t:0.36, pitch:4, falloff:6, dspread:0.54, grain:0.18 }],
-    ["sigla", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"sigla", mode:"plein", size:480, px:80, py:80 }],
-    ["segno", { format:"paysage", bg:"moon", ink:"red", fInk:"toner", sym:"segno", size:1100, px:-160, py:-30,
-      pitch:4, falloff:6, angle:75 }],
-    ["moon 01", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"luna", lit:0.3, size:520, px:60, py:60,
-      pitch:4.4, falloff:7 }],
-    ["balance 02", { format:"carre", bg:"night", ink:"silver", fInk:"silver", sym:"saldo", hours:-3, size:520, px:60, py:60,
-      mode:"inciso", guide:"concentric", epitch:4.2, eweight:3.4 }],
-    ["the month", { format:"carre760", bg:"night", ink:"moon", fInk:"moon", sym:"mese", size:700, px:30, py:30,
-      mode:"plein", fHours:true }],
-    ["decimal 1798", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"decimale", dhour:3.3, size:520, px:60, py:60,
-      mode:"inciso", guide:"parallel", eangle:30, epitch:3.6, eweight:3 }],
-    ["five days 1929", { format:"carre", bg:"moon", ink:"red", fInk:"toner", sym:"cinque", rest:2, size:520, px:60, py:60,
-      mode:"plein" }],
-    ["eight hours 1912", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"otto", share:2, size:520, px:60, py:60,
-      pitch:5, falloff:5, plate2:"registre", p2ink:"red", p2dx:-8, p2dy:6 }],
-    ["hecate", { format:"paysage", bg:"night", ink:"moon", fInk:"moon", sym:"ecate", lit:0.32, size:760, px:70, py:-60,
-      pitch:4.2, falloff:6 }],
-    ["aion", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"aion", sign:3, lit:0.6, size:560, px:40, py:40,
-      mode:"inciso", guide:"wave", epitch:4, eweight:3.2, eamp:2.5 }],
-    ["tide clock", { format:"carre", bg:"moon", ink:"toner", fInk:"toner", sym:"marea", phase:0.3, size:520, px:60, py:60,
-      mode:"inciso", guide:"wave", epitch:3.6, eweight:3, eangle:0, eamp:3 }],
-    ["astrolabe", { format:"carre", bg:"night", ink:"moon", fInk:"moon", sym:"astrolabio", turn:0.12, size:560, px:40, py:40,
-      mode:"plein" }],
-    ["time card", { format:"ticket", bg:"moon", ink:"toner", fInk:"toner", sym:"cartellino", worked:17, seed:7,
-      size:620, px:-22, py:140, mode:"plein" }],
-    ["clepsydra · CC0", { sym:"image", imgRef:"clepsydra", format:"carre", bg:"moon", ink:"toner", fInk:"toner",
-      size:600, px:20, py:20, pitch:5, angle:15, dspread:0.6, grain:0.2, imgLo:0.1, imgHi:0.66 }],
-    ["calendar 1929 · PD", { sym:"image", imgRef:"soviet-calendar", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
-      size:860, px:20, py:-110, pitch:4.4, plate2:"separation", p2ink:"red", p2from:0.45 }],
-    ["eight hours · PD", { sym:"image", imgRef:"eight-hour-day", format:"carre", bg:"red", ink:"night", fInk:"night",
-      size:600, px:20, py:20, pitch:4.4, imgLo:0.2, imgHi:0.6 }],
-    ["hecate · PD", { sym:"image", imgRef:"hecate", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
-      size:640, px:0, py:0, pitch:5.4, angle:75, dspread:0.6 }],
-    ["aion · PD", { sym:"image", imgRef:"aion", format:"carre", bg:"night", ink:"moon", fInk:"moon", imgInvert:true,
-      size:640, px:0, py:0, pitch:6, imgLo:0.04, imgHi:0.52, plate2:"registre", p2ink:"red", p2dx:-6, p2dy:4 }],
-    ["commune 1871 · PD", { sym:"image", imgRef:"paris-commune", format:"paysage", bg:"moon", ink:"toner", fInk:"toner",
-      size:900, px:0, py:-130, pitch:5.4, dspread:0.66, grain:0.26 }]
+    ["hecate · two tones", { imgRef:"hecate", format:"carre", bg:"night", ink:"moon", ink2:"red",
+      size:760, px:-60, py:-60, treat:"stencil", tone:true, thr:0.55, local:0.8, smooth:2.5, doc:"none" }],
+    ["hecate · calendar", { imgRef:"hecate", format:"affiche", bg:"night", ink:"moon", ink2:"red",
+      size:1300, px:-240, py:-80, treat:"stencil", tone:true, thr:0.55, local:0.8, doc:"calendario", meet:"split", rest:2, gutter:6, margin:30 }],
+    ["aion · engraved", { imgRef:"aion", format:"carre", bg:"night", ink:"moon", size:660, px:-10, py:-10,
+      treat:"engraved", guide:"parallel", eangle:28, epitch:3.8, eweight:3.4, local:0.6, doc:"none" }],
+    ["aion · rest day", { imgRef:"aion", format:"carre", bg:"night", ink:"moon", ink2:"silver", size:640, px:0, py:0,
+      treat:"stencil", tone:true, thr:0.5, local:0, doc:"calendario", meet:"split", rest:3, gutter:4, margin:24 }],
+    ["eight hours · PD", { imgRef:"eight-hour-day", format:"carre", bg:"red", ink:"night", ink2:"moon",
+      size:620, px:10, py:10, treat:"stencil", thr:0.4, smooth:1, doc:"otto", meet:"split", share:2, gutter:0, margin:10 }],
+    ["calendar 1929 · PD", { imgRef:"soviet-calendar", format:"paysage", bg:"moon", ink:"toner", ink2:"red",
+      size:900, px:0, py:-130, treat:"engraved", guide:"wave", epitch:3.4, eweight:3, eamp:2, eangle:0, smooth:1.5,
+      doc:"calendario", meet:"split", rest:2, gutter:3, margin:20 }],
+    ["saturn · PD", { imgRef:"saturn", format:"affiche", bg:"red", ink:"night", ink2:"moon",
+      size:1200, px:-190, py:-30, treat:"stencil", tone:true, thr:0.5, local:0.7, smooth:3, doc:"none" }],
+    ["commune 1871 · PD", { imgRef:"paris-commune", format:"paysage", bg:"night", ink:"moon", ink2:"red",
+      size:900, px:0, py:-130, treat:"stencil", thr:0.5, local:0.8, doc:"calendario", meet:"split", gutter:10, margin:40 }],
+    ["clepsydra · decimal day", { imgRef:"clepsydra", format:"carre", bg:"night", ink:"moon", ink2:"silver",
+      size:760, px:-60, py:-40, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"decimale", meet:"split", dhour:6.4, gutter:3, margin:0 }],
+    ["yama · contour", { imgRef:"yama", format:"carre", bg:"night", ink:"moon", size:640, px:0, py:0,
+      treat:"contour", levels:6, lw:1.1, smooth:4, doc:"none" }],
+    ["thoth · contour", { imgRef:"thoth", format:"affiche", bg:"moon", ink:"red", size:1100, px:-140, py:20,
+      treat:"contour", levels:9, lw:1.2, smooth:2, doc:"none" }],
+    ["owen's note · passbook", { imgRef:"owen-labour-note", format:"note", bg:"moon", ink:"toner", ink2:"red",
+      size:1400, px:0, py:-380, treat:"engraved", guide:"parallel", eangle:90, epitch:3.2, eweight:2.8, local:0.5,
+      doc:"registro", meet:"split", rows:12, gutter:0, margin:40 }],
+    ["punch clock · card", { imgRef:"punch-clock", format:"ticket", bg:"moon", ink:"toner", ink2:"red",
+      size:900, px:-162, py:0, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"cartellino", meet:"split", worked:17, gutter:8, margin:30 }],
+    ["guerrilla girls", { imgRef:"guerrilla-girls", format:"affiche", bg:"night", ink:"moon", ink2:"red",
+      size:1140, px:-160, py:0, treat:"stencil", tone:true, thr:0.5, local:0.8, doc:"none" }],
+    ["astrolabe · screened", { imgRef:"astrolabe", format:"carre", bg:"night", ink:"silver", size:640, px:0, py:0,
+      treat:"screened", pitch:4.4, local:0.5, doc:"otto", meet:"split", ink2:"red", share:1, margin:0, gutter:0 }],
+    ["selene · three eights", { imgRef:"selene", format:"carre", bg:"night", ink:"moon", ink2:"red", size:700, px:-30, py:-30,
+      treat:"stencil", thr:0.5, local:0.8, doc:"otto", meet:"split", share:0, gutter:6, margin:20 }]
   ];
 
   var panel = document.getElementById("panel"), rows = {}, groups = [], picker = null, lib = null;
@@ -982,7 +977,7 @@
     var b = el("button", "pcard"); b.type = "button";
     var th = el("span", "th wait");
     b.appendChild(th); b.appendChild(el("b", null, p[0]));
-    pbuttons.push({ b: b, th: th, st: p[1], image: p[1].sym === "image", drawn: null });
+    pbuttons.push({ b: b, th: th, st: p[1], image: true, drawn: null });
     if (p[1].imgRef && !REFDATA[p[1].imgRef]) b.hidden = true;
     b.onclick = function () {
       remember(null);
@@ -1137,6 +1132,7 @@
   var modeBtns = [].slice.call(document.querySelectorAll("#modes button"));
   var lastBody = state.sym === "image" ? "figura" : state.sym;
   function setMode(m) {
+    if (m !== "image") return;   /* there is no other mode: every plate is a reference */
     if (m === "image") {
       if (state.sym === "image") return HELD.url ? undefined : openPicker();
       remember(null); lastBody = state.sym; state.sym = "image";
@@ -1177,8 +1173,7 @@
       b.setAttribute("aria-pressed",
         (b.getAttribute("data-mode") === "image") === onImage ? "true" : "false");
     });
-    pbuttons.forEach(function (p) { p.b.hidden = p.image !== onImage; });
-    document.getElementById("presetsNote").textContent = onImage ? "for a photograph" : "for a shape";
+    document.getElementById("presetsNote").textContent = "";
     paintPicker();
     paintLib();
     document.getElementById("num").value = state.num;
@@ -1667,7 +1662,8 @@
   }
   document.getElementById("roll").onclick = function () {
     remember(null);
-    state = Object.assign(M.rollState(), { num: state.num, name: "roll" });
+    state = Object.assign(M.rollState(), { num: state.num, name: "pull" });
+    if (HELD.ref !== state.imgRef && REFDATA[state.imgRef]) { sync(); return loadRef(state.imgRef, true); }
     sync(); render(false); toast("pulled");
   };
 
@@ -1742,17 +1738,22 @@
       if (k >= states.length) return;
       var st = states[k], cell = document.createElement("div");
       cell.className = "ninecell";
-      try { cell.innerHTML = M.compactDots(M.buildPlate(st).svg, 0); } catch (e) { cell.textContent = "—"; }
+      pixelsOf(REFDATA[st.imgRef], function (img) {
+        try { cell.insertAdjacentHTML("afterbegin", M.compactDots(M.buildPlate(st, null, img).svg, 0)); }
+        catch (e) { cell.insertAdjacentText("afterbegin", "\u2014"); }
+      });
       var tag = document.createElement("span");
-      tag.className = "tag"; tag.textContent = PHASES[k] + " \u00b7 " + st.sym
-        + (st.mode === "plein" ? " \u00b7 flat" : st.mode === "inciso" ? " \u00b7 engraved" : "");
+      tag.className = "tag"; tag.textContent = PHASES[k] + " \u00b7 " + st.imgRef + " \u00b7 " + st.treat
+        + (st.doc !== "none" ? " \u00b7 " + st.doc : "");
       cell.appendChild(tag);
       cell.appendChild(el("span", "k", String(k + 1)));
       cell.tabIndex = 0;
       cell.onkeydown = function (ev) { if (ev.key === "Enter") cell.click(); };
       cell.onclick = (function (s2) {
-        return function () { remember(null); state = Object.assign(s2, { num: state.num, name: "roll" });
-          closeNine(); sync(); render(false); toast("taken"); };
+        return function () { remember(null); state = Object.assign(s2, { num: state.num, name: "pull" });
+          closeNine();
+          if (HELD.ref !== state.imgRef && REFDATA[state.imgRef]) { sync(); return loadRef(state.imgRef, true); }
+          sync(); render(false); toast("taken"); };
       })(st);
       nineGrid.appendChild(cell);
       k++;
@@ -1848,12 +1849,8 @@
     document.getElementById("moonglyph").innerHTML = moonGlyph(t.lit, t.side);
     document.getElementById("moonnowt").textContent = "BLN " + t.bln + " \u00b7 " + PHASES[Math.round(t.age * 8) % 8];
     document.getElementById("moonnow").onclick = function () {
-      var n = tonight(), lit = Number(n.lit.toFixed(2));
-      remember(null);
-      if (["luna", "ecate", "aion"].indexOf(state.sym) >= 0) { state.lit = lit; if (state.sym === "luna") state.side = String(n.side); }
-      else if (state.sym === "saldo") { state.sym = "luna"; state.lit = lit; state.side = String(n.side); }
-      else if (state.sym !== "image" && state.sym !== "none") { state.shade = true; state.shLit = lit; state.shSide = String(n.side); }
-      sync(); render(false); toast("tonight: lit " + lit);
+      var n = tonight();
+      toast("lunation " + n.bln + " \u00b7 " + Math.round(n.age * 29.53 * 10) / 10 + " days old \u00b7 lit " + n.lit.toFixed(2));
     };
   })();
 

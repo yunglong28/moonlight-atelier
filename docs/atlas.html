@@ -1,0 +1,313 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iconographic atlas · Moonlight Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#eeeae0;font:15px/1.45 Archivo,Arial,sans-serif}
+header,main{max-width:1450px;margin:auto;padding:20px 4vw}header{display:flex;align-items:center;gap:30px;border-bottom:1px solid #49494b}a{color:inherit}header strong{letter-spacing:.07em}h1{font-size:clamp(34px,5vw,68px);letter-spacing:-.055em;line-height:1;margin:20px 0 32px}h2{font-size:20px}label{display:block;color:#cecbc1;margin:10px 0 4px}button,select,input{font:inherit;color:inherit;background:#26272a;border:1px solid #626367;padding:8px;max-width:100%}button{cursor:pointer}button:hover,a:hover{color:#e3da2f}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #e3da2f}
+.workspace{display:grid;grid-template-columns:1.15fr 1fr;gap:30px}.stage{display:grid;place-items:center;background:#27282a;min-height:290px;padding:12px}canvas{display:block;max-width:100%;height:auto;max-height:440px;touch-action:none;cursor:crosshair}#proof svg{display:block;width:100%;height:220px;background:#ece8dd}.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}.tools select{flex:1}.primary{background:#e3da2f;color:#15151a;border-color:#e3da2f}.primary:hover{color:#000}small{color:#c3bfb7}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px;margin:20px 0}article{border-top:1px solid #85847d;padding-top:10px}article canvas{height:120px;width:100%;object-fit:contain;background:#232428}article b{display:block;margin:7px 0}article button{padding:4px 8px}#question,#reading{width:100%}#matches{display:flex;flex-wrap:wrap;gap:5px}#matches button{font-size:13px}section{min-width:0}output{color:#e3da2f}footer{margin:30px 0} @media(max-width:750px){.workspace{grid-template-columns:1fr}}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px;max-height:310px;overflow:auto;margin-top:8px}#gallery button{padding:3px}#gallery img{width:100%;height:64px;object-fit:contain;background:#ddd}#gallery span{display:block;font:10px/1.2 Arial;overflow:hidden;height:24px}summary{cursor:pointer}details{margin-top:8px}
+body{background:#12141a;color:#ece8dd;font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+main{padding-top:28px}h1{font-size:clamp(34px,4vw,58px)}h2{font-size:22px;letter-spacing:-.025em}
+.workspace>section{border-top:1px solid #626367;padding-top:12px}.workspace>section>h2{margin-top:0}
+button,select,input{border-radius:0}button.primary{color:#16151a}#press{order:-1}
+@media(min-width:751px){#sourceView{max-height:430px}}
+/* Navigation is the same strip on the press, the archive and the proofs. */
+.ml-bar{display:flex;align-items:stretch;gap:0;max-width:none;margin:0;padding:0;min-height:44px;background:#12141a;color:#ece8dd;border-bottom:1px solid #4a4f5b;font:600 12px/1.2 Archivo,"Helvetica Neue",Arial,sans-serif}
+.ml-brand,.ml-bar nav{display:flex;align-items:stretch;border-right:1px solid #454851}
+.ml-brand{align-items:center;gap:8px;padding:0 14px;letter-spacing:.13em;white-space:nowrap}
+.ml-brand:before{content:"";width:12px;height:12px;background:linear-gradient(90deg,currentColor 44%,transparent 44% 56%,currentColor 56%);border-radius:50%}
+.ml-bar nav a,.ml-bar nav span{display:inline-flex;align-items:center;padding:0 13px;color:inherit;text-decoration:none}
+.ml-bar nav [aria-current=page]{box-shadow:inset 0 -2px #e3da2f}
+.ml-bar nav a:hover,.ml-bar nav a:focus-visible{background:#292c33;color:#e3da2f}
+@media(max-width:460px){.ml-brand{font-size:10px;padding:0 9px}.ml-bar nav a,.ml-bar nav span{padding:0 8px}}
+
+</style>
+<header class="ml-bar"><strong class="ml-brand">MOONLIGHT ATELIER</strong><nav aria-label="Workspace"><a id="back" href="index.html">Atelier</a><span aria-current="page">Atlas</span><a href="signs.html" target="_top">Signs</a></nav></header>
+<main><h1>Iconographic atlas</h1><div class="workspace"><section>
+<label for="source">Source image</label><select id="source"></select>
+<details><summary>Browse graphic elements and sources</summary><div id="gallery"></div></details>
+<label for="upload">Add an original from your board</label><input id="upload" type="file" accept="image/*">
+<p id="credit"></p><div class="stage"><canvas id="sourceView" aria-label="Drag to select a fragment"></canvas></div>
+<small>Drag across the image to frame a detail, or enter its pixel coordinates.</small>
+<div class="tools" id="coords"></div><button id="whole">Full image</button>
+</section><section><h2>Fragment proof</h2><div id="proof"></div>
+<label for="threshold">Ink threshold <output id="value"></output></label><input type="range" min="1" max="254" id="threshold"><button id="auto">Auto threshold</button>
+<label for="relation">Iconographic relation</label><select id="relation"></select>
+<label for="reading">Gesture, relation or interpretation</label><input id="reading" placeholder="What does this fragment do?">
+<div class="tools"><button id="pin">Pin fragment</button><button id="png">Export crop PNG</button><button id="cut">Export vector SVG</button><button class="primary" id="press">Use in Atelier</button></div>
+<button id="related">Find related gestures</button> <button id="compare">Find similar structures</button><div id="matches"></div></section></div>
+<section><h2>Montage</h2><label for="question">Question connecting these fragments</label><input id="question"><div id="cards"></div>
+<div class="tools"><button id="save">Save revision</button><select id="versions" aria-label="Saved revisions"></select><button id="restore">Open revision</button><button id="export">Export montage JSON</button></div></section>
+<details><summary>Artist-run institutions · stationery and editions</summary>
+<p>The local INS file pairs office labels with documents of record. Moonlight’s public notice carries an issuing desk and a detachable reply. General Idea’s FILE and Art Metropole connect a recurring masthead with distribution among artists. Night Shift reserves a space for a member to contribute to the next issue.</p>
+<p><a href="signs.html" target="_blank">Moonlight documents</a> · <a href="https://artmetropole.com/shop/4490" target="_blank" rel="noopener">FILE Megazine</a> · <a href="https://artmetropole.com/events/on-display-general-idea-rare-and-out-of-print-books-and-editions" target="_blank" rel="noopener">Art Metropole editions</a></p></details>
+<details><summary>Further image sources · Library of Congress</summary><p>
+<a href="https://www.loc.gov/item/98518513/" target="_blank" rel="noopener">Hands gripping a rod · Robert Muchley</a> ·
+<a href="https://www.loc.gov/pictures/item/98517388/" target="_blank" rel="noopener">Work with care · Nathan Sherman</a> ·
+<a href="https://www.loc.gov/pictures/collection/wpapos/item/98517474/" target="_blank" rel="noopener">Palette, frame and brush · Federal Art Project</a></p></details>
+<footer><output id="status" role="status"></output></footer></main>
+<script src="refs.js"></script><script>
+"use strict";
+/* MOONLIGHT ATELIER — the flat cut.
+ *
+ * Most Moonlight bodies are only fields — a moon is a disc
+ * minus an ellipse, a week is a ring minus a day — and a field has no
+ * outline until somebody walks along its edge. This does the walking.
+ *
+ * Marching squares over the window the body can reach: the field is sampled
+ * every `step` units, the edge is found inside each square by interpolation,
+ * and the pieces are joined into closed loops, so a flat cut is a handful of
+ * paths and not a screen of dots so fine it pretends to be solid. Holes come
+ * out as loops of their own and the even-odd rule makes them holes. Where a
+ * body runs off the sheet the loop closes along the edge of the sheet.
+ *
+ *   trace(sdf, { x, y, w, h, step, bound })  → the d of one <path>
+ */
+const n = v => Math.round(v * 100) / 100;
+
+function trace(sdf, o) {
+  const opt = Object.assign({ x: 0, y: 0, w: 640, h: 640, step: 1.5, bound: null, pad: 0 }, o);
+  let x0 = opt.x, y0 = opt.y, x1 = opt.x + opt.w, y1 = opt.y + opt.h;
+  if (opt.bound) {
+    const b = opt.bound, r = b.r + opt.pad + opt.step * 2;
+    x0 = Math.max(x0, b.cx - r); y0 = Math.max(y0, b.cy - r);
+    x1 = Math.min(x1, b.cx + r); y1 = Math.min(y1, b.cy + r);
+  }
+  if (x1 <= x0 || y1 <= y0) return "";
+  const s = opt.step;
+  const nx = Math.ceil((x1 - x0) / s), ny = Math.ceil((y1 - y0) / s);
+  /* samples, with a ring of "outside" all round so every loop closes */
+  const W = nx + 3, H = ny + 3, v = new Float64Array(W * H);
+  const X = (i) => Math.min(x1, Math.max(x0, x0 + (i - 1) * s));
+  const Y = (j) => Math.min(y1, Math.max(y0, y0 + (j - 1) * s));
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    v[j * W + i] = (i === 0 || j === 0 || i === W - 1 || j === H - 1) ? 1 : sdf(X(i), Y(j));
+  }
+  const at = (i, j) => v[j * W + i];
+  /* a point on an edge, interpolated; edges are named so loops join exactly */
+  const pt = {};
+  const hEdge = (i, j) => {                       /* between (i,j) and (i+1,j) */
+    const k = "h" + i + "," + j;
+    if (!pt[k]) { const a = at(i, j), b = at(i + 1, j), t = a / (a - b); pt[k] = [X(i) + (X(i + 1) - X(i)) * t, Y(j)]; }
+    return k;
+  };
+  const vEdge = (i, j) => {                       /* between (i,j) and (i,j+1) */
+    const k = "v" + i + "," + j;
+    if (!pt[k]) { const a = at(i, j), b = at(i, j + 1), t = a / (a - b); pt[k] = [X(i), Y(j) + (Y(j + 1) - Y(j)) * t]; }
+    return k;
+  };
+  /* segments go from one edge to the next with the inside on the left */
+  const next = new Map();
+  const seg = (a, b) => next.set(a, b);
+  for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const tl = at(i, j) < 0, tr = at(i + 1, j) < 0, br = at(i + 1, j + 1) < 0, bl = at(i, j + 1) < 0;
+    const c = (tl ? 8 : 0) | (tr ? 4 : 0) | (br ? 2 : 0) | (bl ? 1 : 0);
+    if (c === 0 || c === 15) continue;
+    const T = () => hEdge(i, j), B = () => hEdge(i, j + 1), L = () => vEdge(i, j), R = () => vEdge(i + 1, j);
+    switch (c) {
+      case 1: seg(B(), L()); break;
+      case 2: seg(R(), B()); break;
+      case 3: seg(R(), L()); break;
+      case 4: seg(T(), R()); break;
+      case 6: seg(T(), B()); break;
+      case 7: seg(T(), L()); break;
+      case 8: seg(L(), T()); break;
+      case 9: seg(B(), T()); break;
+      case 11: seg(R(), T()); break;
+      case 12: seg(L(), R()); break;
+      case 13: seg(B(), R()); break;
+      case 14: seg(L(), B()); break;
+      case 5: case 10: {
+        const mid = (at(i, j) + at(i + 1, j) + at(i + 1, j + 1) + at(i, j + 1)) / 4 < 0;
+        /* 5 is top-right and bottom-left, 10 the other diagonal. The middle
+           decides whether the two inside corners are joined or apart. */
+        if (c === 5) { if (mid) { seg(T(), L()); seg(B(), R()); } else { seg(T(), R()); seg(B(), L()); } }
+        else { if (mid) { seg(R(), T()); seg(L(), B()); } else { seg(L(), T()); seg(R(), B()); } }
+        break;
+      }
+    }
+  }
+  /* join the pieces into loops */
+  const d = [];
+  const seen = new Set();
+  for (const start of next.keys()) {
+    if (seen.has(start)) continue;
+    const loop = [];
+    let k = start;
+    while (k && !seen.has(k)) { seen.add(k); loop.push(pt[k]); k = next.get(k); }
+    if (loop.length < 3) continue;
+    d.push("M" + loop.map((p) => `${n(p[0])} ${n(p[1])}`).join("L") + "Z");
+  }
+  return d.join("");
+}
+
+/* the cut, as an element: one path, filled, holes kept */
+const cutPath = (sdf, o, color) => {
+  const d = trace(sdf, o);
+  return d ? `<path fill="${color}" fill-rule="evenodd" d="${d}"/>` : "";
+};
+
+
+
+/* Two stencil plates cut from the same exposure. The lighter plate carries
+ * the midtones and can slip independently of the shadow plate. */
+
+
+function stencil(luma, w, h, threshold, slip, ink, accent) {
+  function cut(level) {
+    return trace((x, y) => luma[Math.min(h-1, Math.floor(y))*w + Math.min(w-1, Math.floor(x))] - level + 0.01,
+      {w, h, step: 1});
+  }
+  const mid = Math.min(249, threshold + (255-threshold)*0.46);
+  return '<g fill-rule="evenodd"><path fill="'+accent+'" transform="translate('+slip+' 0)" d="'+cut(mid)+'"/>'
+    + '<path fill="'+ink+'" d="'+cut(threshold)+'"/></g>';
+}
+
+
+if(parent!==window) document.getElementById('back').onclick=e=>{e.preventDefault();parent.postMessage({type:'moonlight:close'},'*');};
+const catalogue = [{"slug":"french-decimal-clock","family":"clocks","title":"Decimal Clock face by Pierre Daniel Destigny 1798-1805","licence":"CC BY-SA 4.0","artist":"DeFacto","page":"https://commons.wikimedia.org/wiki/File%3ADecimal_Clock_face_by_Pierre_Daniel_Destigny_1798-1805.jpg","w":600,"h":600,"public":false,"care":""},{"slug":"tide-clock","family":"clocks","title":"Tide Clock (22395554755)","licence":"CC BY-SA 2.0","artist":"Ross Dunn","page":"https://commons.wikimedia.org/wiki/File%3ATide_Clock_%2822395554755%29.jpg","w":600,"h":450,"public":false,"care":""},{"slug":"clepsydra","family":"clocks","title":"Clepsydra or water clock with squatting babooon MET 86.1.93 EGDP015559","licence":"CC0","artist":"","page":"https://commons.wikimedia.org/wiki/File%3AClepsydra_or_water_clock_with_squatting_babooon_MET_86.1.93_EGDP015559.jpg","w":480,"h":600,"public":true,"care":""},{"slug":"punch-clock","family":"clocks","title":"Simplex-Time-Recorder-time-clock","licence":"CC BY-SA 4.0","artist":"Jonathan Mauer","page":"https://commons.wikimedia.org/wiki/File%3ASimplex-Time-Recorder-time-clock.png","w":600,"h":600,"public":false,"care":""},{"slug":"prague-astronomical-clock","family":"clocks","title":"Czech-2013-Prague-Astronomical clock face","licence":"CC BY-SA 4.0","artist":"Godot13","page":"https://commons.wikimedia.org/wiki/File%3ACzech-2013-Prague-Astronomical_clock_face.jpg","w":600,"h":451,"public":false,"care":""},{"slug":"astrolabe","family":"sky","title":"Iranian Astrolabe 14","licence":"CC BY-SA 3.0","artist":"Jacopo Koushan (User:Jacopo188) Photograph by Masoud Safarniya (User:M.safarniya)","page":"https://commons.wikimedia.org/wiki/File%3AIranian_Astrolabe_14.jpg","w":473,"h":600,"public":false,"care":""},{"slug":"armillary-sphere","family":"sky","title":"The Armillary Sphere Sundial","licence":"CC BY-SA 4.0","artist":"Sumit Surai","page":"https://commons.wikimedia.org/wiki/File%3AThe_Armillary_Sphere_Sundial.jpg","w":600,"h":400,"public":false,"care":""},{"slug":"sundial","family":"sky","title":"Sundial on the porch of St. Giles Church, Chesterton","licence":"CC BY-SA 4.0","artist":"DeFacto","page":"https://commons.wikimedia.org/wiki/File%3ASundial_on_the_porch_of_St._Giles_Church%2C_Chesterton.jpg","w":600,"h":422,"public":false,"care":""},{"slug":"soviet-calendar","family":"calendars","title":"Calendar-1929-1930","licence":"Public domain","artist":"Unknown","page":"https://commons.wikimedia.org/wiki/File%3ACalendar-1929-1930.jpg","w":600,"h":431,"public":true,"care":""},{"slug":"eight-hour-day","family":"calendars","title":"Poster promoting the iww campaign for the eight hour work day 1912","licence":"Public domain","artist":"Unknown author","page":"https://commons.wikimedia.org/wiki/File%3APoster_promoting_the_iww_campaign_for_the_eight_hour_work_day_1912.png","w":600,"h":576,"public":true,"care":""},{"slug":"paris-commune","family":"calendars","title":"Hôtel Ville Paris burnt Commune 1871","licence":"Public domain","artist":"Charles Marville","page":"https://commons.wikimedia.org/wiki/File%3AH%C3%B4tel_Ville_Paris_burnt_Commune_1871.jpg","w":600,"h":349,"public":true,"care":""},{"slug":"maya-calendar","family":"calendars","title":"Maya Calendar by Matthew Bisanz","licence":"CC BY-SA 3.0","artist":"MBisanz","page":"https://commons.wikimedia.org/wiki/File%3AMaya_Calendar_by_Matthew_Bisanz.JPG","w":600,"h":450,"public":false,"care":""},{"slug":"aztec-sun-stone","family":"calendars","title":"Aztec Sun Stone Replica cropped","licence":"CC BY-SA 2.5","artist":"en:User:Ancheta Wis","page":"https://commons.wikimedia.org/wiki/File%3AAztec_Sun_Stone_Replica_cropped.jpg","w":600,"h":579,"public":false,"care":""},{"slug":"chinese-calendar","family":"calendars","title":"The Chinese calendar of Jiawunian","licence":"CC BY-SA 3.0","artist":"Orienomesh-w","page":"https://commons.wikimedia.org/wiki/File%3AThe_Chinese_calendar_of_Jiawunian.png","w":441,"h":600,"public":false,"care":""},{"slug":"book-of-hours","family":"calendars","title":"Book of hours - Huntington Library","licence":"CC BY-SA 4.0","artist":"Eric Polk","page":"https://commons.wikimedia.org/wiki/File%3ABook_of_hours_-_Huntington_Library.png","w":600,"h":443,"public":false,"care":""},{"slug":"owen-labour-note","family":"labour","title":"Two hour note - National Equitable Labour Exchange, Birmingham 02","licence":"CC BY-SA 3.0","artist":"Andy Mabbett","page":"https://commons.wikimedia.org/wiki/File%3ATwo_hour_note_-_National_Equitable_Labour_Exchange%2C_Birmingham_02.jpg","w":600,"h":337,"public":false,"care":""},{"slug":"guerrilla-girls","family":"labour","title":"Guerrilla Girls!","licence":"CC BY-SA 2.0","artist":"gaelx","page":"https://commons.wikimedia.org/wiki/File%3AGuerrilla_Girls%21.jpg","w":401,"h":600,"public":false,"care":""},{"slug":"act-up","family":"labour","title":"Spring1991-KodakEktar125Film 0030 - June 3 1991 - The 1st annual Fresno Rainbow Pride - ACT UP CENTRAL VALLEY - George, , Christopher Hamm (9682622796)","licence":"CC BY-SA 2.0","artist":"niiicedave","page":"https://commons.wikimedia.org/wiki/File%3ASpring1991-KodakEktar125Film_0030_-_June_3_1991_-_The_1st_annual_Fresno_Rainbow_Pride_-_ACT_UP_CENTRAL_VALLEY_-_George%2C_%2C_Christopher_Hamm_%289682622796%29.jpg","w":600,"h":396,"public":false,"care":""},{"slug":"museum-jurassic","family":"labour","title":"Outside Museum of Jurassic Technology Los Angeles","licence":"CC BY-SA 4.0","artist":"Tore Danielsson","page":"https://commons.wikimedia.org/wiki/File%3AOutside_Museum_of_Jurassic_Technology_Los_Angeles.jpg","w":448,"h":600,"public":false,"care":""},{"slug":"aion","family":"spirits","title":"Aion mosaic Glyptothek Munich W504","licence":"Public domain","artist":"","page":"https://commons.wikimedia.org/wiki/File%3AAion_mosaic_Glyptothek_Munich_W504.jpg","w":600,"h":549,"public":true,"care":""},{"slug":"chronos","family":"spirits","title":"Chronos,sleeping on Wolff grave-ME fec","licence":"Attribution","artist":"Mutter Erde","page":"https://commons.wikimedia.org/wiki/File%3AChronos%2Csleeping_on_Wolff_grave-ME_fec.jpg","w":600,"h":450,"public":false,"care":"funerary"},{"slug":"selene","family":"spirits","title":"Altare di selene, collez. borghese, II sec dc. 03","licence":"CC BY 3.0","artist":"Sailko","page":"https://commons.wikimedia.org/wiki/File%3AAltare_di_selene%2C_collez._borghese%2C_II_sec_dc._03.JPG","w":381,"h":600,"public":false,"care":""},{"slug":"hecate","family":"spirits","title":"Hecate Chiaramonti Inv1922","licence":"Public domain","artist":"Unknown artist","page":"https://commons.wikimedia.org/wiki/File%3AHecate_Chiaramonti_Inv1922.jpg","w":217,"h":600,"public":true,"care":""},{"slug":"saturn","family":"spirits","title":"Francisco de Goya, Saturno devorando a su hijo (1819-1823)","licence":"Public domain","artist":"Francisco Goya","page":"https://commons.wikimedia.org/wiki/File%3AFrancisco_de_Goya%2C_Saturno_devorando_a_su_hijo_%281819-1823%29.jpg","w":327,"h":600,"public":true,"care":"gruesome"},{"slug":"thoth","family":"spirits","title":"Thoth (God)","licence":"CC BY-SA 4.0","artist":"Eternal Space","page":"https://commons.wikimedia.org/wiki/File%3AThoth_%28God%29.png","w":281,"h":600,"public":false,"care":""},{"slug":"seshat","family":"spirits","title":"Seshat (Goddess)","licence":"CC BY-SA 4.0","artist":"Eternal Space","page":"https://commons.wikimedia.org/wiki/File%3ASeshat_%28Goddess%29.png","w":251,"h":600,"public":false,"care":""},{"slug":"yama","family":"spirits","title":"Yama deva","licence":"Public domain","artist":"E. A. Rodrigues","page":"https://commons.wikimedia.org/wiki/File%3AYama_deva.JPG","w":476,"h":600,"public":false,"care":"living tradition: internal reference only"},{"slug":"mahakala","family":"spirits","title":"The Cosmic Lotus Mahakala and the Ten Sikh Gurus","licence":"Public domain","artist":"anonymous","page":"https://commons.wikimedia.org/wiki/File%3AThe_Cosmic_Lotus_Mahakala_and_the_Ten_Sikh_Gurus.jpg","w":597,"h":600,"public":false,"care":"living tradition: internal reference only"},{"slug":"kalachakra","family":"spirits","title":"Kalachakra Mandala Samye Ling","licence":"CC BY-SA 3.0","artist":"Secretlondon","page":"https://commons.wikimedia.org/wiki/File%3AKalachakra_Mandala_Samye_Ling.jpg","w":600,"h":533,"public":false,"care":"living tradition: internal reference only"},{"slug":"sandman","family":"spirits","title":"The Sandman","licence":"CC BY-SA 4.0","artist":"Álvaro Fernández González","page":"https://commons.wikimedia.org/wiki/File%3AThe_Sandman.jpg","w":301,"h":600,"public":false,"care":"may show a copyrighted character: check before use"}];
+const $ = id => document.getElementById(id);
+const urls = window.MOONLIGHT_REFS || {};
+const cuts=[{"slug":"cut-punch-card","title":"punch card","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNDgwIDMyMCI+CjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiBmaWxsPSJ3aGl0ZSIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC04IDI0MCAxNjApIj4KPHBhdGggZD0iTTY2IDUxSDM2M0w0MTIgOTlWMjY5SDY2WiIgZmlsbD0iIzE0MTQxNCIvPjxwYXRoIGQ9Ik04MiA2N0gzNTVMMzk2IDEwN1YyNTFIODJaIiBmaWxsPSIjYmNiY2JjIi8+CjxwYXRoIGQ9Ik0xMDEgODdIMjMyVjEwNEgxMDF6bTAgMjhoNzZ2N2gtNzZ6Ii8+CjxwYXRoIGQ9Ik05NCAxNTBoMjg2bS0yODYgMzdoMjg2bS0yODYgMzdoMjg2IiBzdHJva2U9IiM2MDYwNjAiIHN0cm9rZS13aWR0aD0iMyIvPgo8cGF0aCBkPSJNMTE0IDEzOHYyNG00MC0yNHYyNG04MC0yNHYyNG04MC0yNHYyNG0tMTYwIDEydjI0bTQwLTI0djI0bTgwLTI0djI0bS0xNjAgMTN2MjRtODAtMjR2MjRtNDAtMjR2MjRtMTIwLTI0djI0IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjE2Ii8+CjwvZz48L3N2Zz4K"},{"slug":"cut-receipt-roll","title":"receipt roll","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNDgwIDMyMCI+CjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik02MCAxMDJRNjAgNDUgMTE1IDQ1SDI1OFEzMTMgNDUgMzEzIDEwM1YxNDRIMTYxVjEwMloiIGZpbGw9IiMxNzE3MTciLz4KPGVsbGlwc2UgY3g9IjExMyIgY3k9IjEwMiIgcng9IjUwIiByeT0iNTYiIGZpbGw9IiM4ODgiLz48ZWxsaXBzZSBjeD0iMTEzIiBjeT0iMTAyIiByeD0iMjAiIHJ5PSIyNCIvPgo8cGF0aCBkPSJNMTYzIDEwN0gzMDlRMjg5IDIwNiAzNTEgMjE1SDQyNEw0MDAgMjM2TDM4NiAyMjdMMzY5IDI0N0wzNTEgMjM4TDMzNSAyNTdMMzE4IDI0NkwzMDAgMjY2SDIzM1ExNDUgMjU2IDE2MyAxMDdaIiBmaWxsPSIjYWFhIiBzdHJva2U9IiMyMjIiIHN0cm9rZS13aWR0aD0iNiIvPgo8cGF0aCBkPSJNMTg4IDEzMmg5NW0tOTcgMTVoNjVtLTY1IDMwaDY4bS02MyAxMmg3NG0tNjAgMjhoNTdtLTQ0IDEzaDQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNzI3MjciIHN0cm9rZS13aWR0aD0iNiIvPgo8L3N2Zz4K"},{"slug":"cut-ink-stamp","title":"ink stamp","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgNDgwIDMyMCI+CjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMzIwIiBmaWxsPSJ3aGl0ZSIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0xMSAyNDAgMTYwKSI+CjxwYXRoIGQ9Ik0yMDAgODZRMTgyIDM2IDIzOCAzM1EyOTYgMzAgMjc3IDg3TDI1NyAxMzdRMjUzIDE1MyAyNzYgMTY1TDMxMSAxNzdIMTY4TDIwNiAxNjFRMjI2IDE1MyAyMTkgMTM1WiIgZmlsbD0iIzI5MjkyOSIvPgo8cGF0aCBkPSJNMTM1IDE3M2gyMDhsMTggMzdIMTE5WiIgZmlsbD0iIzg4OCIvPjxwYXRoIGQ9Ik0xMTkgMjEwaDI0MnYxNkgxMTlaIiBmaWxsPSIjMTkxOTE5Ii8+CjwvZz48cGF0aCBkPSJNMTExIDI1OWgyNTh2MzRIMTExWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg4IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMTI3IDI2OWg1MHYxMmgtNTB6bTY5IDBoMTE5djEySDE5NnptMTM0IDBoMjN2MTJoLTIzeiIgZmlsbD0iIzU1NSIvPjwvc3ZnPgo="},{"slug":"cut-open-palm","title":"open palm","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCAxNjAgOTYiPjxyZWN0IHdpZHRoPSIxNjAiIGhlaWdodD0iOTYiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik01IDUxIDI0IDMxIDM5IDM2UTUyIDMyIDY0IDM0TDg4IDQzUTk2IDUxIDg0IDU0TDYyIDUwIDgzIDYwUTkxIDYyIDEwMCA1NkwxNDEgMzFRMTUzIDI0IDE1NCAzM1ExNTYgMzggMTQ3IDQ2TDEwOSA3NlE5OSA4NCA4NCA4Mkw0MiA3MyAyOCA4MloiIGZpbGw9IiMxOTE5MTkiLz4KPHBhdGggZD0iTTEgNTMgMjQgMzAgMzkgNDAgMTQgNjdaIiBmaWxsPSIjYWFhIi8+PC9zdmc+Cg=="},{"slug":"cut-hour-slip","title":"hour slip","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDQiIGhlaWdodD0iNjIiIHZpZXdCb3g9IjAgMCAxMDQgNjIiPjxyZWN0IHdpZHRoPSIxMDQiIGhlaWdodD0iNjIiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTQgNEgxMDBWMjJRODggMzEgMTAwIDQwVjU4SDRWNDBRMTYgMzEgNCAyMloiIGZpbGw9IiM4ODgiLz48cGF0aCBkPSJNMzQgMjIgNDYgMTRINTJWNDhINDNWMjZMMzggMzBaTTYwIDE1SDY3VjI3UTgxIDIyIDgxIDM2VjQ4SDc0VjM2UTc0IDMxIDY3IDM0VjQ4SDYwWiIgZmlsbD0iIzExMSIvPjwvc3ZnPgo="},{"slug":"cut-transfer-arrow","title":"transfer arrow","licence":"Moonlight Atelier · original drawing","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTMxIDcwVjMzSDEyTDQwIDYgNjggMzNINDlWNzBaIiBmaWxsPSIjMjIyIi8+PC9zdmc+Cg=="}];
+for(const cut of cuts)urls[cut.slug]=cut.image;
+const records = new Map(catalogue.concat(cuts.map(({image,...meta})=>meta),window.boardSources || []).filter(r => urls[r.slug]).map(r=>[r.slug,r]));
+const cache = new Map();
+const key = 'moonlight-atlas-v1';
+const seedCards = [
+  {source:"punch-clock",rect:[80,330,450,170],reading:"The clock records an entry on a card."},
+  {source:"soviet-calendar",rect:[75,88,465,235],reading:"A printed grid assigns days of work and rest."},
+  {source:"eight-hour-day",rect:[18,128,560,270],reading:"Two dials turn a working day into a collective demand."},
+  {source:"owen-labour-note",rect:[48,115,365,182],reading:"A written denomination makes hours countable on paper."}
+].filter(f=>records.has(f.source)).map(f=>({...f,threshold:128}));
+const initial = {question:'Who gets to count the working day?',cards:seedCards,versions:[]};
+const storageKey=key+(window.boardSources?'-board':'')+(catalogue.length>7?"-research":"-public");
+let board;
+try {board = JSON.parse(localStorage.getItem(storageKey)) || initial;} catch {board=initial;}
+let active, original, rect, down, ticket=0, svgText='';
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(board));}catch{$('status').textContent='Local storage unavailable. Export the montage to keep it.';}}
+function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b;}
+function options(){
+  $('gallery').replaceChildren(...Array.from(records,([id,r])=>{
+    const b=button('',()=>select(id)),img=document.createElement('img'),label=document.createElement('span');
+    img.loading='lazy';img.src=urls[id];img.alt='';label.textContent=r.title;b.title=r.title;b.append(img,label);return b;
+  }));
+  const old=$('source').value;$('source').replaceChildren(...Array.from(records,([id,r])=>new Option(r.title,id)));if(records.has(old))$('source').value=old;}
+function pixels(id){
+  if(!cache.has(id))cache.set(id,(async()=>{
+    const image=new Image();image.src=urls[id];await image.decode();
+    const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+    const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(image,0,0);return c;
+  })());
+  return cache.get(id);
+}
+function crop(canvas,r,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(canvas,...r,0,0,w,h);return c;}
+function gray(canvas){const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  return Uint8Array.from({length:data.length/4},(_,i)=>Math.round(.299*data[4*i]+.587*data[4*i+1]+.114*data[4*i+2]));}
+function otsu(values){const hist=new Uint32Array(256);let sum=0;for(const x of values){hist[x]++;sum+=x;}
+  let count=0,left=0,best=-1,threshold=128;
+  for(let i=0;i<255;i++){count+=hist[i];left+=hist[i]*i;const other=values.length-count;if(!count||!other)continue;
+    const score=count*other*(left/count-(sum-left)/other)**2;if(score>best){best=score;threshold=i+1;}}
+  return Math.min(254,threshold);}
+// Editorial hypotheses. The relationships can be reassigned on a pinned crop.
+const motifs = {
+  "register": ["cut-ink-stamp","cut-punch-card","punch-clock","seshat","thoth","arena-19154043"],
+  "divide": ["soviet-calendar","eight-hour-day","french-decimal-clock","arena-21880878"],
+  "exchange": ["cut-receipt-roll","owen-labour-note","arena-15278135","arena-19154043","arena-51578758"],
+  "pass through": ["clepsydra","arena-881873","arena-44520113","punch-clock"],
+  "interrupt": ["eight-hour-day","arena-51577629"],
+  "personify": ["aion","hecate","arena-51578107","arena-51578185"]
+};
+const relationField=$('relation');
+relationField.add(new Option('Unassigned',''));
+Object.keys(motifs).forEach(name=>relationField.add(new Option(name,name)));
+function suggested(id){return Object.keys(motifs).find(k=>motifs[k].includes(id))||'';}
+function fragment(){return {source:active,relation:relationField.value,rect:[...rect],reading:$('reading').value,threshold:Number($('threshold').value)};}
+let patchData;
+function proof(auto=false){
+  const [x,y,w,h]=rect, k=Math.min(1,192/Math.max(w,h)), patch=crop(original,rect,Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+  const values=gray(patch);if(auto)$('threshold').value=otsu(values);
+  const t=Number($('threshold').value);$('value').textContent=t;
+  patchData={w:patch.width,h:patch.height,gray:btoa(String.fromCharCode(...values))};
+  svgText='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+patch.width+' '+patch.height+'">'
+    +stencil(values,patch.width,patch.height,t,3,'#16151a','#e0261d')+'</svg>';
+  $('proof').innerHTML=svgText;
+}
+function frame(){const c=$('sourceView');c.width=original.width;c.height=original.height;
+  const ctx=c.getContext('2d');ctx.drawImage(original,0,0);ctx.strokeStyle='#e0261d';ctx.lineWidth=Math.max(2,c.width/200);ctx.strokeRect(...rect);
+  Array.from($('coords').children).forEach((l,i)=>l.lastChild.value=rect[i]);}
+async function select(id,f){editing=null;const current=++ticket;const img=await pixels(id);if(current!==ticket)return;
+  original=img;active=id;relationField.value=f?.relation??suggested(id);$('source').value=id;rect=f?[...f.rect]:[0,0,img.width,img.height];
+  $('reading').value=f?.reading||'';if(f)$('threshold').value=f.threshold;
+  $('matches').replaceChildren();const r=records.get(id);$('credit').textContent=[r.artist,r.licence].filter(Boolean).join(' · ');
+  if(r.page){const a=document.createElement('a');a.textContent='Original';a.href=r.page;$('credit').append(' · ',a);}
+  frame();proof(!f);}
+function point(e){const b=$('sourceView').getBoundingClientRect();return [Math.round(Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*original.width),Math.round(Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))*original.height)];}
+$('related').onclick=()=>{
+  const relation=relationField.value;
+  const pinned=board.cards.filter(f=>f.source!==active && records.has(f.source) && (f.relation??suggested(f.source))===relation);
+  const known=new Set(pinned.map(f=>f.source));
+  const other=(motifs[relation]||[]).filter(id=>id!==active && records.has(id) && !known.has(id));
+  $('matches').replaceChildren(...pinned.map(f=>button(f.reading||records.get(f.source).title,()=>select(f.source,f))),
+    ...other.map(id=>button(records.get(id).title,async()=>{await select(id);relationField.value=relation;proof();})));
+  if(!pinned.length&&!other.length)$('matches').textContent='No other annotated examples in this collection.';
+};
+const view=$('sourceView');
+view.onpointerdown=e=>{down=point(e);view.setPointerCapture(e.pointerId);};
+view.onpointermove=e=>{if(!down)return;const [x,y]=point(e);rect=[Math.min(original.width-1,x,down[0]),Math.min(original.height-1,y,down[1]),Math.max(1,Math.abs(x-down[0])),Math.max(1,Math.abs(y-down[1]))];frame();};
+view.onpointerup=view.onpointercancel=()=>{if(down){down=null;proof(true);}};
+['X','Y','Width','Height'].forEach((name,i)=>{const label=document.createElement('label'),input=document.createElement('input');label.textContent=name+' ';input.type='number';input.style.width='5em';
+  input.onchange=()=>{const r=[...rect];r[i]=Math.round(Number(input.value));r[0]=Math.max(0,Math.min(original.width-1,r[0]));r[1]=Math.max(0,Math.min(original.height-1,r[1]));r[2]=Math.max(1,Math.min(original.width-r[0],r[2]));r[3]=Math.max(1,Math.min(original.height-r[1],r[3]));rect=r;frame();proof(true);};
+  label.append(input);$('coords').append(label);});
+function download(name,data,type){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$('png').onclick=()=>{const f=fragment();crop(original,rect,rect[2],rect[3]).toBlob(blob=>{if(blob)download(f.source+'-crop.png',blob,'image/png');});};
+$('cut').onclick=()=>{const svg=$('proof').firstChild.cloneNode(true),meta=document.createElementNS(svg.namespaceURI,'metadata');meta.textContent=JSON.stringify({...fragment(),reference:records.get(active)});svg.prepend(meta);download(active+'-fragment.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml');};
+$('source').onchange=e=>select(e.target.value);$('whole').onclick=()=>{rect=[0,0,original.width,original.height];frame();proof(true);};
+$('threshold').oninput=()=>proof();$('auto').onclick=()=>proof(true);
+$('press').onclick=()=>{
+  const data={...fragment(),...patchData,title:records.get(active).title,page:records.get(active).page};
+  if(window.parent!==window) window.parent.postMessage({type:'moonlight:print',data},'*');
+  else location.href='index.html#'+new URLSearchParams({patch:JSON.stringify(data)});
+};
+window.addEventListener('message',e=>{
+  if(e.source!==window.parent || e.data?.type!=='moonlight:inspect')return;
+  const f=e.data.fragment;
+  if(f && records.has(f.source))select(f.source,f);
+});
+// Compare the distribution of edge directions in four quadrants of each crop.
+function descriptor(canvas,r){const v=gray(crop(canvas,r,32,32)),bins=new Float64Array(16);
+  for(let y=1;y<31;y++)for(let x=1;x<31;x++){const i=y*32+x,dx=v[i+1]-v[i-1],dy=v[i+32]-v[i-32];
+    const angle=(Math.atan2(dy,dx)+Math.PI)%Math.PI;
+    bins[((y>=16?2:0)+(x>=16?1:0))*4+Math.floor(angle*4/Math.PI)]+=Math.hypot(dx,dy);}
+  const norm=Math.hypot(...bins)||1;return bins.map(x=>x/norm);}
+$('compare').onclick=async()=>{const current=ticket,query=descriptor(original,rect),matches=[];
+  for(const [id,r] of records){if(id===active)continue;const img=await pixels(id);if(ticket!==current)return;
+    let best=null;for(const scale of [1,.55])for(const x of scale===1?[0]:[0,.45])for(const y of scale===1?[0]:[0,.45]){
+      const box=[Math.floor(x*img.width),Math.floor(y*img.height),Math.max(1,Math.floor(scale*img.width)),Math.max(1,Math.floor(scale*img.height))];
+      const v=descriptor(img,box),score=query.reduce((s,n,i)=>s+n*v[i],0);
+      if(!best||score>best.score)best={id,title:r.title,box,score};}
+    matches.push(best);}
+  $('matches').replaceChildren(...matches.sort((a,b)=>b.score-a.score).slice(0,4).map(m=>button(m.title,()=>select(m.id,{rect:m.box,threshold:128}))));};
+relationField.onchange=()=>{if(original)proof();};
+function drawBoard(){$('question').value=board.question;$('cards').replaceChildren();
+  board.cards.forEach((f,i)=>{const r=records.get(f.source);if(!r)return;const card=document.createElement('article'),title=document.createElement('b'),thumb=document.createElement('div'),actions=document.createElement('div');
+    title.textContent=f.reading||r.title;actions.className='tools';card.append(thumb,title,document.createTextNode(r.title),actions);
+    pixels(f.source).then(img=>thumb.append(crop(img,f.rect,200,Math.max(1,Math.min(400,Math.round(200*f.rect[3]/f.rect[2]))))));
+    const move=d=>{const j=i+d;if(j<0||j>=board.cards.length)return;[board.cards[i],board.cards[j]]=[board.cards[j],board.cards[i]];changed();};
+    actions.append(button('Edit',async()=>{await select(f.source,f);editing=f;window.scrollTo(0,0);}),button('←',()=>move(-1)),button('→',()=>move(1)),button('Remove',()=>{board.cards.splice(i,1);changed();}));
+    $('cards').append(card);});
+  $('versions').replaceChildren(...board.versions.map((v,i)=>new Option((i+1)+' · '+v.question,i)));}
+function changed(){persist();drawBoard();}
+let editing=null;
+$('pin').onclick=()=>{const f=fragment(),i=board.cards.indexOf(editing);if(i>=0&&editing.source===active)board.cards[i]=f;else board.cards.push(f);editing=null;changed();$('status').textContent='Fragment pinned.';};
+$('question').oninput=e=>{board.question=e.target.value;persist();};
+$('save').onclick=()=>{board.versions.push({question:board.question,cards:structuredClone(board.cards)});changed();$('versions').selectedIndex=board.versions.length-1;};
+$('restore').onclick=()=>{const v=board.versions[$('versions').value];if(v){board.question=v.question;board.cards=structuredClone(v.cards);changed();}};
+$('export').onclick=()=>download('moonlight-montage.json',JSON.stringify({question:board.question,cards:board.cards,versions:board.versions,sources:Array.from(records.values())},null,2),'application/json');
+async function uploads(){const db=await new Promise((ok,fail)=>{const req=indexedDB.open('moonlight-atlas-originals',1);req.onupgradeneeded=()=>req.result.createObjectStore('images',{keyPath:'slug'});req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);});
+  function add(row){records.set(row.slug,{slug:row.slug,title:row.title,licence:'Local original'});urls[row.slug]=URL.createObjectURL(row.file);}
+  await new Promise((ok,fail)=>{const req=db.transaction('images').objectStore('images').getAll();req.onsuccess=()=>{req.result.forEach(add);ok();};req.onerror=()=>fail(req.error);});
+  $('upload').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const decoded=await createImageBitmap(file);decoded.close();const row={slug:'local-'+crypto.randomUUID(),title:file.name,file};
+    const tx=db.transaction('images','readwrite');tx.objectStore('images').put(row);tx.oncomplete=()=>{add(row);options();select(row.slug);};tx.onabort=()=>{$('status').textContent='Could not store original.';};
+  }catch{$('status').textContent='Could not decode image.';}};}
+(async()=>{try{await uploads();}catch{$('upload').disabled=true;$('status').textContent='Local originals unavailable in this browser.';}
+  options();drawBoard();await select(records.has('punch-clock')?'punch-clock':records.keys().next().value);if(parent!==window)parent.postMessage({type:'moonlight:ready'},'*');})();
+</script></html>

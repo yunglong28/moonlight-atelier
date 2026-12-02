@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node test/all.js && node test/atelier.js",
     "plates": "node batches/mkluna.js && node batches/mkbanconota.js && node batches/mkquadrante.js && node batches/mkeffemeride.js && node batches/mkricevuta.js && node batches/mkmarchi.js && node batches/mkfamiglia.js",
+    "atlas:research": "node make/mkatlas.js",
     "atelier": "node make/mkbundle.js",
     "refs": "python3 make/mkrefs.py",
     "test:atelier": "node test/atelier.js"
