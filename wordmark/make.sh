@@ -4,7 +4,7 @@
 # without the font, skip them: build/ already holds their output.
 set -e
 cd "$(dirname "$0")"
-if [ -d "../NUOVE REF" ]; then python3 0-arena.py; else echo "NUOVE REF/ missing: keeping sources/arena/ as it is"; fi
+if [ -d "../NUOVE REF" ]; then python3 0-arena.py; python3 0-refs.py; else echo "NUOVE REF/ missing: keeping sources/arena/ as it is"; fi
 if [ -f ../fonts/ADAXI.ttf ]; then
   python3 1-letters.py
   python3 2-mark.py

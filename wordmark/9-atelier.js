@@ -59,9 +59,12 @@ for (const s of ["Solid", "Contour"]) for (const x of ["ttf", "otf"]) cp(path.jo
 /* images: the twelve posters' first, then the library, then the board */
 const refs = [];
 const seen = new Set();
-const fileOf = (img) => img.startsWith("arena/")
-  ? path.join(HERE, "sources", img + ".png")
-  : path.join(HERE, "..", "refs", img + ".png");
+/* the same files 3-plates.js reads: full resolution when step 0b has run */
+const fileOf = (img) => {
+  if (img.startsWith("arena/")) return path.join(HERE, "sources", img + ".png");
+  const hd = path.join(HERE, "sources", "refs-hd", img + ".png");
+  return fs.existsSync(hd) ? hd : path.join(HERE, "..", "refs", img + ".png");
+};
 const slugOf = (img) => img.replace("arena/", "arena-");
 for (const p of POSTERS) {
   const m = META[p.name], slug = slugOf(p.img);
@@ -87,9 +90,9 @@ const presets = POSTERS.map((p) => {
     treat: p.treat, mark: [C[ink], x, y, w], thumb };
 });
 
-/* the mark, from the light SVGs of step 7: its contour and its halo, in the
+/* the mark, from the stroke version of step 7 (out/figma/mark-lines/), so its line weight stays adjustable: its contour and its halo, in the
    900x720 sheet where the mark's box is at x 60, y -20, 820 wide */
-const dOf = (file) => [...fs.readFileSync(path.join(HERE, "out", "figma", "mark", file), "utf8").matchAll(/ d="([^"]*)"/g)].map((m) => m[1]).join("");
+const dOf = (file) => [...fs.readFileSync(path.join(HERE, "out", "figma", "mark-lines", file), "utf8").matchAll(/ d="([^"]*)"/g)].map((m) => m[1]).join("");
 const mark = { contour: dOf("mte-mark-lilac.svg"), halo: dOf("mte-mark-halo.svg"), box: { x: 60, y: -20 + (820 * 0.83 - 820) / 2, w: 820 } };
 
 fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify({ refs, presets, mark }));

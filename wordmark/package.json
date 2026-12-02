@@ -4,6 +4,7 @@
   "description": "Moonlight Time Exchange: the mark, its colourways and the posters, rebuilt from sources",
   "scripts": {
     "arena": "python3 0-arena.py",
+    "refs": "python3 0-refs.py",
     "letters": "python3 1-letters.py",
     "mark": "python3 2-mark.py",
     "plates": "node 3-plates.js",

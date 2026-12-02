@@ -24,10 +24,13 @@ const { readPNG } = require("./engine/_raster.js");
 const { svg, INK } = require("./engine/_core.js");
 
 const HERE = __dirname;
-/* an image: "slug" is ../refs/slug.png; "arena/slug" is sources/arena/slug.png (step 0) */
-const REF = (slug) => readPNG(slug.startsWith("arena/")
-  ? path.join(HERE, "sources", slug + ".png")
-  : path.join(HERE, "..", "refs", slug + ".png"));
+/* an image: "arena/slug" is sources/arena/slug.png (step 0); any other slug is
+   sources/refs-hd/slug.png (step 0b, full resolution) or, without it, ../refs/slug.png */
+const REF = (slug) => {
+  if (slug.startsWith("arena/")) return readPNG(path.join(HERE, "sources", slug + ".png"));
+  const hd = path.join(HERE, "sources", "refs-hd", slug + ".png");
+  return readPNG(fs.existsSync(hd) ? hd : path.join(HERE, "..", "refs", slug + ".png"));
+};
 const MARK = readPNG(path.join(HERE, "build", "mark.png"));
 
 const { C, LOGOS, POSTERS, META } = require("./posters.js");

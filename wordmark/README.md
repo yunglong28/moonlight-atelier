@@ -15,7 +15,8 @@ the posters that set it over images about time, work, money and the Moon.
 | `proofs/assets/` | the same separate assets as images: transparent PNG marks, JPEG backgrounds (2x) | `4-proofs.js` |
 | `proofs/moonlight-time-exchange-proofs.pdf` | the proof page as an A4 PDF | `5-pdf.js` |
 | `figma/` | a local Figma plugin that builds the assets as components (Mark, Background/…, Poster template) in a Figma file; see `figma/README.md` | `figma/code.js`, fed by `6-figma-bundle.js` |
-| `out/figma/` | the marks, backgrounds and posters as light SVGs for Figma (2.2 MB in all instead of 22): drag them into a Figma file; layers are named Ground, Ink …, Halo, Mark | `7-vectors.py` |
+| `out/figma/` | the marks, backgrounds and posters as clean Bézier SVGs for Figma and Illustrator (7.6 MB in all instead of 25): drag them in; layers are named Ground, Ink …, Halo, Mark | `7-vectors.py` |
+| `out/figma/mark-lines/` | the mark with its lines kept as strokes, to change the line weight in Figma | `7-vectors.py` |
 | `type/` | the typeface MTE Moonlight 0.2, Solid and Contour: OTF (for Adobe apps), TTF, WOFF2 (web), and a specimen comparing it with 0.1 | `8-typeface.py` |
 | `type/src/` | the typeface's UFO sources: open them in Glyphs, RoboFont or FontLab to keep refining | `8-typeface.py` |
 | `type/v0.1/` | the first version of the typeface, kept for comparison | |
@@ -25,6 +26,7 @@ the posters that set it over images about time, work, money and the Moon.
 | `proofs/` | the same as JPEG, a contact sheet, and `index.html`, the page shared with the group | `4-proofs.js` (the page itself is written by hand) |
 | `build/` | black-and-white masks: the letters, and the finished mark | `1-letters.py`, `2-mark.py` |
 | `sources/` | inputs drawn by others: the Moon's orbit diagram | supplied by Ale |
+| `sources/refs-hd/` | the reference images at full resolution, grey, 256 levels: what the posters and the atelier read | `0-refs.py`, from `../NUOVE REF/` |
 | `sources/arena/` | three images from the are.na board, cropped and grey; **not in git** | `0-arena.py`, from `../NUOVE REF/` |
 | `engine/` | a copy of the atelier's drawing code (see `engine/README.md`) | copied, not edited |
 | `archive/` | earlier rounds of exploration, kept for reference (see `archive/README.md`) | |
@@ -40,13 +42,19 @@ the plugin in `figma/`.
 
 ## How the mark is made
 
-The process is ten steps (0 to 9), each a short script that reads the previous
+The process is ten numbered steps (0 to 9, with 0 and 0b), each a short script that reads the previous
 step's output. Every script opens with a comment explaining what it does and
 which numbers to change.
 
 0. **Board images** (`0-arena.py`). Takes the posters' images from the
    are.na board (synced into `NUOVE REF/`, which stays off git), crops them
    and saves them grey in `sources/arena/`, the format the atelier reads.
+   `0-refs.py` does the same for the library: it rebuilds the reference
+   images from the originals in `NUOVE REF/` at full resolution and with all
+   256 grey levels, into `sources/refs-hd/`. The repo's `refs/` keeps the
+   600 px, 32-level version the first atelier needs; the posters and the new
+   atelier read the full one, same proportions, so the framing is the same
+   and only the detail grows (faces, hands, dials, small lettering).
 1. **Letters** (`1-letters.py`). Each letter is drawn twice, in ADAXI and in
    Arial Bold (Liberation Sans Bold on Linux, which has the same shapes). Both
    drawings are turned into distance fields, maps of how far every pixel is
@@ -76,9 +84,13 @@ which numbers to change.
 6. **Figma bundle** (`6-figma-bundle.js`). Packs the mark, the halo, the
    backgrounds, the posters and their metadata into `figma/mte-assets.json`,
    the one file the Figma plugin reads (see `figma/README.md`).
-7. **Light vectors** (`7-vectors.py`). Redraws every SVG of step 3 with as
-   few points as keep its shape and names its layers, into `out/figma/`:
-   drag these into Figma to edit them.
+7. **Bézier vectors** (`7-vectors.py`). Each layer of each SVG of step 3
+   (an ink, the halo, the mark) is drawn alone at three times its size and
+   traced by potrace into cubic Bézier curves, then written back as one named
+   path: the file a designer expects to open in Illustrator or Figma, lighter
+   and without thousands of tiny segments. The mark's lines are expanded into
+   filled shapes; `out/figma/mark-lines/` keeps them as strokes. Layers are
+   traced in parallel; the engraved clock takes about two minutes per layer.
 8. **Typeface** (`8-typeface.py`). MTE Moonlight 0.2, Solid and Contour,
    from the same letters as the mark, built as type designers build fonts:
    outlines traced into Bézier curves by potrace, spacing measured optically
@@ -133,7 +145,7 @@ the other. Red (`#E0261D`, the atelier's default) was dropped as too heavy.
 
 From the repo root:
 
-    pip install numpy scipy pillow scikit-image fonttools matplotlib potracer ufoLib2 fontmake brotli   # steps 1, 2, 7, 8
+    pip install numpy scipy pillow scikit-image fonttools matplotlib potracer ufoLib2 fontmake brotli cairosvg   # steps 0b, 1, 2, 7, 8
     cd wordmark && npm install              # step 4 (puppeteer-core)
     sh make.sh
 

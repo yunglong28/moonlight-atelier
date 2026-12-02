@@ -60,9 +60,13 @@ All four turn a grid of values into vector shapes with the same algorithm, march
 
 On a poster, the mark's mask is placed in a box and traced as contour lines: three levels, 2.8 pixels wide. Under it goes the halo: the same mask grown by 22 pixels, filled in the ground colour, so the image underneath stops at a clean edge around the letters. Positions, sizes, inks and crops of the twelve posters are numbers in `posters.js`. (`3-plates.js`)
 
-### Light vectors for Figma
+### Sharper sources
 
-The traced outlines carry a point every pixel or two: exact, but up to 5 MB per file, too heavy for Figma. Each outline is redrawn with the Douglas-Peucker algorithm: keep the two ends of a line, find the point farthest from the straight segment between them, and keep it only if it lies farther than a tolerance (0.45 to 0.6 pixels here, invisible at poster size); repeat on each half. The 22 MB of SVGs became 2.2 MB. Each part also receives a name Figma shows as a layer: Ground, Ink Lilac, Ink Paper, Halo, Mark. (`7-vectors.py`)
+The library of the first atelier was reduced to 600 pixels on the long side and 32 grey levels, small enough to travel inside one page. For the posters it was too coarse: Hecate's face, Saturn's eyes, the small lettering of Owen's note dissolved into blots. The posters now read the same images rebuilt from the originals at full resolution, with all 256 grey levels. The proportions are the originals', so every poster keeps its framing to the pixel: only the detail inside it grows. (`0-refs.py`)
+
+### Bézier vectors for Figma and Illustrator
+
+The traced outlines carry a point every pixel or two: exact, but heavy and made of thousands of short straight segments, which is not what a designer expects to find in a vector file. Each layer of each poster (an ink, the halo, the mark) is now drawn alone at three times its size and traced by potrace, the tracer inside Inkscape, into cubic Bézier curves that keep a corner only where the outline really turns; specks smaller than two square pixels go. The curves come back at the poster's size as one path per layer, named so that Figma and Illustrator show it: Ground, Ink Lilac, Ink Paper, Halo, Mark. The mark's lines are expanded into filled shapes, as Illustrator's Expand does, so they scale cleanly; a second version keeps them as strokes, for whoever wants to change their weight. The 25 MB of SVGs became 7.6 MB. (`7-vectors.py`)
 
 The Figma plugin runs inside the Figma desktop app, so it needs no network and no account connection. It reads one bundle with every asset and builds pages, colour variables, a Mark component with two properties (ink and halo), twelve Background components with their licences in the description, and a Poster template whose background, format and texts are changed from the side panel. (`figma/`)
 
