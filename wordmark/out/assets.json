@@ -1,0 +1,154 @@
+{
+  "inks": {
+    "Lilac": "#bb80e7",
+    "Acid": "#a3e20b",
+    "Night": "#0c0e13",
+    "Paper": "#ece8dd"
+  },
+  "posters": [
+    {
+      "name": "1-eight-hour-clock",
+      "size": [
+        900,
+        1140
+      ],
+      "ground": "#bb80e7",
+      "title": "The eight-hour clock",
+      "source": "IWW poster for the eight-hour day, 1912",
+      "licence": "Public domain",
+      "public": true
+    },
+    {
+      "name": "2-decimal-clock",
+      "size": [
+        900,
+        1140
+      ],
+      "ground": "#0c0e13",
+      "title": "Ten hours a day",
+      "source": "Decimal clock by P. D. Destigny, Rouen, 1798-1805; photo DeFacto",
+      "licence": "CC BY-SA 4.0",
+      "public": false
+    },
+    {
+      "name": "3-aion",
+      "size": [
+        900,
+        1140
+      ],
+      "ground": "#0c0e13",
+      "title": "Aion",
+      "source": "Mosaic from Sentinum, Glyptothek, Munich",
+      "licence": "Public domain",
+      "public": true
+    },
+    {
+      "name": "4-hecate",
+      "size": [
+        820,
+        1140
+      ],
+      "ground": "#ece8dd",
+      "title": "Hecate",
+      "source": "Hecate Chiaramonti, Vatican Museums",
+      "licence": "Public domain",
+      "public": true
+    },
+    {
+      "name": "5-saturn",
+      "size": [
+        820,
+        1140
+      ],
+      "ground": "#a3e20b",
+      "title": "Saturn",
+      "source": "Goya, Saturn Devouring His Son, 1819-1823, Prado",
+      "licence": "Public domain",
+      "public": true
+    },
+    {
+      "name": "6-prague-orloj",
+      "size": [
+        1140,
+        900
+      ],
+      "ground": "#0c0e13",
+      "title": "The Prague Orloj",
+      "source": "Prague astronomical clock; photo Godot13",
+      "licence": "CC BY-SA 4.0",
+      "public": false
+    },
+    {
+      "name": "7-thoth",
+      "size": [
+        900,
+        1140
+      ],
+      "ground": "#0c0e13",
+      "title": "Thoth",
+      "source": "Drawing by Eternal Space, Wikimedia Commons",
+      "licence": "CC BY-SA 4.0",
+      "public": false
+    },
+    {
+      "name": "8-seshat",
+      "size": [
+        820,
+        1140
+      ],
+      "ground": "#bb80e7",
+      "title": "Seshat",
+      "source": "Drawing by Eternal Space, Wikimedia Commons",
+      "licence": "CC BY-SA 4.0",
+      "public": false
+    },
+    {
+      "name": "9-two-hour-note",
+      "size": [
+        1140,
+        900
+      ],
+      "ground": "#ece8dd",
+      "title": "Two hours",
+      "source": "Labour note, National Equitable Labour Exchange (Robert Owen), 1830s; photo Andy Mabbett",
+      "licence": "CC BY-SA 3.0",
+      "public": false
+    },
+    {
+      "name": "10-change-moon-rabbit",
+      "size": [
+        820,
+        1140
+      ],
+      "ground": "#ece8dd",
+      "title": "Chang'e and the moon rabbit",
+      "source": "Tang Yin (Ming dynasty); are.na board; National Palace Museum Open Data",
+      "licence": "Public domain painting, credit the museum",
+      "public": true
+    },
+    {
+      "name": "11-six-of-pentacles",
+      "size": [
+        820,
+        1140
+      ],
+      "ground": "#a3e20b",
+      "title": "Six of Pentacles",
+      "source": "Pamela Colman Smith, Rider-Waite deck, 1909; are.na board",
+      "licence": "Public domain",
+      "public": true
+    },
+    {
+      "name": "12-hourglass-spider",
+      "size": [
+        900,
+        1140
+      ],
+      "ground": "#bb80e7",
+      "title": "The hourglass spider",
+      "source": "Cyclocosmia, photograph; are.na board",
+      "licence": "Rights unknown",
+      "public": false
+    }
+  ]
+}

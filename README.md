@@ -11,6 +11,9 @@ pull them by hand.
     node batches/mkluna.js --only 4       just plate 04
     npm test                              every claim in this README, checked
     open plates/index.html                the contact sheet
+    open wordmark/README.md               the mark, its colours and the posters: what, where, how
+    https://yunglong28.github.io/moonlight-atelier/   the poster atelier online (wordmark/atelier/)
+    open wordmark/PROCESS.md              how the identity was made, and how it differs from Minor Index
 
 ## How it works
 
@@ -162,6 +165,7 @@ docs/            the atelier, built. Never edited by hand.
 refs/            the library, grey PNGs
 test/            all.js: the claims above · atelier.js: the atelier prints what the code prints
 fonts/           where the faces go
+wordmark/        the mark (lettering + Moon's orbit), its colourways, the posters; self-contained, see wordmark/README.md
 plates/          printed. Never edited by hand.
 ```
 

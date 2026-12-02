@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonlight Time Exchange: identity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a printer's proof sheet for a small collective, direct and plain
+   IDEA: the night pull: proofs laid out on a dark table, each with its slip
+   PICTURE: the mark itself, large, then the six posters as the gallery
+   COLOUR and TYPE: night ground, lilac #bb80e7 and acid #a3e20b as the two inks; Space Grotesk + Inter
+   LAYOUT: hero mark with four colourways, palette strip, poster grid with captions under each */
+:root{color-scheme:dark;--bg:#0c0e13;--ink:#ece8dd;--mute:#a7a59e;--lil:#bb80e7;--aci:#a3e20b;--line:#262a33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:10px}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);font-size:17px;margin-top:14px}
+.scroll{display:flex;gap:18px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
+.scroll a:hover,.scroll a:focus-visible{color:var(--aci);outline:none}
+img{display:block;width:100%;height:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:28px}
+.hero .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-content:start}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.sw div{border-radius:2px;padding:14px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px}
+.sw b{font-family:"Space Grotesk",sans-serif;font-size:17px;font-weight:600}
+.posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;margin-top:28px}
+.poster figcaption{color:var(--ink);font-size:15px;margin-top:12px}
+.poster figcaption h3{margin-bottom:6px}
+.poster .lic{display:inline-block;font-size:13px;margin-top:8px;padding:2px 8px;border:1px solid var(--line);border-radius:2px;color:var(--mute)}
+.poster .lic.pd{border-color:var(--aci);color:var(--aci)}
+.poster .lic.rs{border-color:var(--lil);color:var(--lil)}
+.wide{grid-column:span 2}
+.notes{border-top:1px solid var(--line)}
+.notes li{margin-bottom:8px;max-width:72ch}
+@media(max-width:900px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.posters{grid-template-columns:minmax(0,1fr)}.wide{grid-column:auto}.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<nav class="scroll"><a href="#mark">Mark</a><a href="#colour">Colour</a><a href="#posters">Posters</a><a href="#notes">Notes</a></nav>
+
+<section class="band" id="mark">
+  <h1>Moonlight Time Exchange: mark and posters, first proofs</h1>
+  <p class="lede">The wordmark blends the ADAXI typeface with a plain grotesque, and some letters carry signs: a full moon in each O, an hourglass in the I, two crescents back to back in the X, an eye in the A. Around it runs the precession of the Moon's orbit, drawn as the same contour line as the letters. Red is gone: lilac and acid green take its place.</p>
+  <div class="hero">
+    <figure><img src="img/mte-lilac-on-night.jpg" alt="Wordmark in lilac contour on night ground"><figcaption>Lilac on night, the main version</figcaption></figure>
+    <div class="side">
+      <figure><img src="img/mte-night-on-lilac.jpg" alt="Wordmark in night contour on lilac ground"><figcaption>Night on lilac</figcaption></figure>
+      <figure><img src="img/mte-acid-on-night.jpg" alt="Wordmark in acid green contour on night ground"><figcaption>Acid on night</figcaption></figure>
+      <figure><img src="img/mte-night-on-acid.jpg" alt="Wordmark in night contour on acid green ground"><figcaption>Night on acid</figcaption></figure>
+      <figure><img src="img/mte-night-on-paper.jpg" alt="Wordmark in night contour on paper ground"><figcaption>Night on paper, for print in one ink</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="colour">
+  <h2>Colour</h2>
+  <p>Two light inks and two neutrals. Lilac and acid are close in weight, so they work against night or paper, and poorly against each other: we tested acid on lilac, lilac on paper and paper on lilac, and dropped all three because the letters lose contrast.</p>
+  <div class="sw">
+    <div style="background:#bb80e7;color:#0c0e13"><b>Lilac</b>#BB80E7</div>
+    <div style="background:#a3e20b;color:#0c0e13"><b>Acid</b>#A3E20B</div>
+    <div style="background:#0c0e13;color:#ece8dd;border:1px solid #262a33"><b>Night</b>#0C0E13</div>
+    <div style="background:#ece8dd;color:#0c0e13"><b>Paper</b>#ECE8DD</div>
+  </div>
+</section>
+
+<section class="band" id="posters">
+  <h2>Posters</h2>
+  <p>Each poster takes one image about time, work, money or the Moon, reworked as a two-ink stencil or an engraving, with the mark set over it on a cut-out halo so the letters stay readable.</p>
+  <div class="posters">
+    <figure class="poster"><img src="img/mte-poster-1-eight-hour-clock.jpg" alt="Clock face from the IWW eight-hour poster, black on lilac, with the mark">
+      <figcaption><h3>The eight-hour clock</h3>From a 1912 poster of the Industrial Workers of the World for the eight-hour day. The poster called for a shorter working day "after 1st of May 1912"; here one of its clock faces is enlarged and the slogans are cut away.<br><span class="lic pd">Public domain</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-2-decimal-clock.jpg" alt="Decimal clock dial engraved in concentric lines, with the mark in acid">
+      <figcaption><h3>Ten hours a day</h3>A decimal clock by Pierre Daniel Destigny, Rouen, 1798 to 1805. Revolutionary France briefly divided the day into ten hours of one hundred minutes. Engraved in concentric rings.<br><span class="lic rs">CC BY-SA 4.0, photo DeFacto: internal use</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-3-aion.jpg" alt="Aion inside the zodiac ring, lilac and paper on night, with the mark in acid">
+      <figcaption><h3>Aion</h3>Roman floor mosaic from Sentinum, now in the Glyptothek in Munich. Aion, the god of unbounded, cyclical time, stands inside the ring of the zodiac.<br><span class="lic pd">Public domain</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-4-hecate.jpg" alt="Statue of Hecate in black and lilac on paper, with the mark">
+      <figcaption><h3>Hecate</h3>The Hecate Chiaramonti, a Roman marble in the Vatican Museums. Goddess of crossroads, thresholds and the night, she is tied to the phases of the Moon.<br><span class="lic pd">Public domain</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-5-saturn.jpg" alt="Goya's Saturn in black and paper on acid green, with the mark">
+      <figcaption><h3>Saturn</h3>Francisco Goya, <i>Saturn Devouring His Son</i>, 1819 to 1823, Museo del Prado. Saturn, the Roman Kronos, is time that eats its own children.<br><span class="lic pd">Public domain</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-6-prague-orloj.jpg" alt="Prague astronomical clock dial in grey, acid and black, with the mark in lilac">
+      <figcaption><h3>The Prague Orloj</h3>The astronomical clock of Prague's Old Town Hall, first built in 1410. One dial shows the hour, the positions of the Sun and the Moon and the zodiac together.<br><span class="lic rs">CC BY-SA 4.0, photo Godot13: internal use</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-7-thoth.jpg" alt="Thoth, ibis-headed, in lilac and paper on night, with the mark in acid">
+      <figcaption><h3>Thoth</h3>The Egyptian god of writing, reckoning and the Moon, scribe of the gods, here with his reed pen. Modern drawing after Egyptian painting by Eternal Space, Wikimedia Commons.<br><span class="lic rs">CC BY-SA 4.0: internal use</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-8-seshat.jpg" alt="Seshat with her notched palm rib, black and paper on lilac, with the mark">
+      <figcaption><h3>Seshat</h3>Thoth's companion, goddess of writing and measurement, who kept count of the years on a notched palm rib, the staff at left. Drawing by Eternal Space, Wikimedia Commons.<br><span class="lic rs">CC BY-SA 4.0: internal use</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-9-two-hour-note.jpg" alt="A labour note for two hours in black and lilac on paper, with the mark">
+      <figcaption><h3>Two hours</h3>A labour note of Robert Owen's National Equitable Labour Exchange (1830s), currency counted in hours of work, an early ancestor of the time bank. Photo Andy Mabbett.<br><span class="lic rs">CC BY-SA 3.0: internal use</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-10-change-moon-rabbit.jpg" alt="Chang'e holding the moon rabbit, black and lilac lines on paper, with the mark">
+      <figcaption><h3>Chang'e and the moon rabbit</h3>Tang Yin, Ming dynasty: the goddess who lives on the Moon, holding the rabbit that pounds the elixir there. From the are.na board; image from the National Palace Museum Open Data.<br><span class="lic pd">Public domain painting: credit the museum</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-11-six-of-pentacles.jpg" alt="Six of Pentacles tarot card in black and paper on acid green, with the mark">
+      <figcaption><h3>Six of Pentacles</h3>Pamela Colman Smith for the Rider-Waite deck, 1909: a figure weighs what is given on a pair of scales while handing coins to two others. Giving measured, not sold. From the are.na board.<br><span class="lic pd">Public domain</span></figcaption></figure>
+    <figure class="poster"><img src="img/mte-poster-12-hourglass-spider.jpg" alt="Chinese hourglass spider seen from behind, black and paper on lilac, with the mark">
+      <figcaption><h3>The hourglass spider</h3>Cyclocosmia, a trapdoor spider whose abdomen ends in a hard ribbed disc that seals its burrow: time as a door. From the are.na board; photographer unknown.<br><span class="lic rs">Rights unknown: internal use</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band notes" id="notes">
+  <h2>Notes before going public</h2>
+  <ul>
+    <li>Posters 2, 6, 7, 8 and 9 use images under CC BY-SA. Public use requires crediting the author and releasing the derived poster under the same licence; until we decide, they stay internal. Poster 12 uses a photograph whose rights are unknown: internal only.</li>
+    <li>The orbit drawing in the mark comes from an image whose source and licence are still to be confirmed.</li>
+    <li>The wordmark is built from ADAXI; its licence for a logo also needs checking.</li>
+  </ul>
+</section>
+</body>
+</html>

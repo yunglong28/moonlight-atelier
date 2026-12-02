@@ -1,0 +1,22 @@
+{
+  "name": "moonlight-wordmark",
+  "private": true,
+  "description": "Moonlight Time Exchange: the mark, its colourways and the posters, rebuilt from sources",
+  "scripts": {
+    "arena": "python3 0-arena.py",
+    "letters": "python3 1-letters.py",
+    "mark": "python3 2-mark.py",
+    "plates": "node 3-plates.js",
+    "proofs": "node 4-proofs.js",
+    "pdf": "node 5-pdf.js",
+    "figma": "node 6-figma-bundle.js",
+    "vectors": "python3 7-vectors.py",
+    "typeface": "python3 8-typeface.py",
+    "atelier": "node 9-atelier.js",
+    "all": "sh make.sh"
+  },
+  "devDependencies": {
+    "opentype.js": "1.3.4",
+    "puppeteer-core": "22.15.0"
+  }
+}

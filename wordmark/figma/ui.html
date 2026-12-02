@@ -1,0 +1,31 @@
+<!-- The plugin's window: pick figma/mte-assets.json, follow the progress. -->
+<style>
+  body { font: 13px/1.5 Inter, system-ui, sans-serif; margin: 16px; color: #ece8dd; background: #0c0e13 }
+  h1 { font-size: 15px; margin: 0 0 8px }
+  p { margin: 0 0 12px; color: #a7a59e }
+  label { display: block; padding: 12px; border: 1px dashed #bb80e7; border-radius: 4px; cursor: pointer; text-align: center }
+  label:hover { background: #1a1d26 }
+  input { display: none }
+  #log { margin-top: 12px; white-space: pre-wrap; font-size: 12px; color: #a3e20b; max-height: 170px; overflow: auto }
+  .err { color: #ff8a80 }
+</style>
+<h1>Moonlight Time Exchange · assets</h1>
+<p>Choose <b>wordmark/figma/mte-assets.json</b>. The plugin adds three pages (Assets, Templates, Playground) and a colour collection to this file.</p>
+<label>Choose mte-assets.json<input id="f" type="file" accept=".json,application/json"></label>
+<div id="log"></div>
+<script>
+const log = (t, err) => { const d = document.createElement("div"); d.textContent = t; if (err) d.className = "err"; document.getElementById("log").appendChild(d); };
+const b64 = (s) => { const bin = atob(s); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
+document.getElementById("f").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  log("Reading " + file.name + " …");
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (err) { log("This is not the bundle: " + err.message, true); return; }
+  if (data.version !== 1 || !data.marks || !data.posters) { log("This is not mte-assets.json.", true); return; }
+  for (const p of data.posters) { p.background = b64(p.background); p.composed = b64(p.composed); }
+  log("Building in Figma …");
+  parent.postMessage({ pluginMessage: { type: "build", data } }, "*");
+});
+onmessage = (e) => { const m = e.data.pluginMessage; if (m) log(m.text, m.error); };
+</script>
