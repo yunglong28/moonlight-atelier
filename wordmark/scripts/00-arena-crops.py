@@ -7,12 +7,12 @@ saves them as grey PNGs in sources/arena/, the format the atelier reads
 (the same as refs/). sources/arena/ is not in git either: rerun this step on
 a machine that has NUOVE REF/.
 
-Usage:  python3 0-arena.py
+Usage:  python3 scripts/00-arena-crops.py
 Needs:  pillow (with WebP support)."""
 import os
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
 BOARD = os.path.join(HERE, "..", "NUOVE REF", "moonlight-time-exchange", "visual")
 OUT = os.path.join(HERE, "sources", "arena")
 

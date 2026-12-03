@@ -7,14 +7,14 @@ mask, and laid behind the letters so that the Earth sits in the empty space
 after TIME. Where an orbit line would touch a letter it stops short, leaving a
 gap of HALO pixels, so the letters stay readable.
 
-Usage:  python3 2-mark.py
+Usage:  python3 scripts/02-mark.py
 Needs:  numpy, scipy, pillow; build/letters-stack.png from step 1.
 Writes: build/mark.png (ink = black), the mask used by step 3."""
 import os, numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, gaussian_filter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
 BUILD = os.path.join(HERE, "build")
 
 # ---- parameters: change these to move or resize the orbit ----------------

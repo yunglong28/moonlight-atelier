@@ -1,11 +1,11 @@
 /* Step 5. proofs/index.html as a PDF (proofs/moonlight-time-exchange-proofs.pdf).
 
 A4 portrait, dark background kept, the section links hidden.
-Usage:  node 5-pdf.js        Needs: what step 4 needs. */
+Usage:  node scripts/05-pdf.js        Needs: what step 4 needs. */
 const fs = require("fs");
 const path = require("path");
 const puppeteer = require("puppeteer-core");
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 const CHROME = process.env.CHROME || [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",

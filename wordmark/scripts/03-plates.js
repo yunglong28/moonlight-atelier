@@ -10,7 +10,7 @@ Each output is drawn by the atelier's studio (engine/_studio.js):
     width follows the image's tone).
 To change a colour, an image, a crop or a position, edit the tables below.
 
-Usage:  node 3-plates.js [name ...]   (names: only those posters)
+Usage:  node scripts/03-plates.js [name ...]   (names: only those posters)
 Needs:  Node 18+, build/mark.png from step 2, the repo's refs/ folder,
         sources/arena/ from step 0.
 Writes: out/logo/*.svg (mark on a coloured ground), out/posters/*.svg,
@@ -19,11 +19,11 @@ Writes: out/logo/*.svg (mark on a coloured ground), out/posters/*.svg,
         without the mark). */
 const fs = require("fs");
 const path = require("path");
-const S = require("./engine/_studio.js");
-const { readPNG } = require("./engine/_raster.js");
-const { svg, INK } = require("./engine/_core.js");
+const S = require("../engine/_studio.js");
+const { readPNG } = require("../engine/_raster.js");
+const { svg, INK } = require("../engine/_core.js");
 
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 /* an image: "arena/slug" is sources/arena/slug.png (step 0); any other slug is
    sources/refs-hd/slug.png (step 0b, full resolution) or, without it, ../refs/slug.png */
 const REF = (slug) => {
@@ -33,7 +33,7 @@ const REF = (slug) => {
 };
 const MARK = readPNG(path.join(HERE, "build", "mark.png"));
 
-const { C, LOGOS, POSTERS, META } = require("./posters.js");
+const { C, LOGOS, POSTERS, META } = require("../posters.js");
 
 /* one layer drawn by the studio; px, py, size place the image's box on the plate */
 const layer = (W, H, st, img) =>

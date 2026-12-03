@@ -10,14 +10,14 @@ by signs drawn as geometry:
   X  two crescents back to back (waxing and waning)
   A  an A with an eye in its counter (Thoth, Horus)
 
-Usage:  python3 1-letters.py [T]
+Usage:  python3 scripts/01-letters.py [T]
 Needs:  numpy, scipy, pillow; fonts/ADAXI.ttf at the repo root (not in git).
 Writes grey PNG masks to build/ (ink = black, paper = white)."""
 import sys, os, math, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import distance_transform_edt as edt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
 BUILD = os.path.join(HERE, "build")
 ADAXI = os.path.join(HERE, "..", "fonts", "ADAXI.ttf")
 # the grotesque: the first of these that exists on this machine
@@ -172,7 +172,7 @@ def save(field, name):
     Image.fromarray(img, "L").save(name)
     print(name, img.shape)
 
-T = 0.5  # 0 = pure ADAXI, 1 = pure grotesque; 8-typeface.py imports this file and uses the same value
+T = 0.5  # 0 = pure ADAXI, 1 = pure grotesque; 08-typeface.py imports this file and uses the same value
 
 
 def main():

@@ -11,8 +11,8 @@ colour, cuts the orbits short, as in the still mark.
 This step writes motion/data.json: the letters' contour lines and their halo
 as SVG path data, in a space 1000 units wide, and where the Earth sits.
 
-Usage:  node 10-motion.js                     writes motion/data.json
-        node 10-motion.js render [format] [palette]
+Usage:  node scripts/10-motion-sketch.js                     writes motion/data.json
+        node scripts/10-motion-sketch.js render [format] [palette]
             renders one loop of the sketch frame by frame in headless Chrome
             and encodes it with ffmpeg into out/motion/: an MP4 (H.264) and a
             GIF. format: square | story | landscape (default square);
@@ -23,17 +23,17 @@ const fs = require("fs");
 const http = require("http");
 const { execFileSync } = require("child_process");
 const path = require("path");
-const S = require("./engine/_studio.js");
-const { readPNG } = require("./engine/_raster.js");
+const S = require("../engine/_studio.js");
+const { readPNG } = require("../engine/_raster.js");
 
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 if (process.argv[2] === "render") { render(process.argv.slice(3)); return; }
 const LETTERS = readPNG(path.join(HERE, "build", "letters-stack.png"));
 const UNIT = 1000 / LETTERS.w;                 // design units per letters pixel
 const FINE = 3;                                // traced at 3x the design size, for smooth outlines
 const W = 1000 * FINE, H = Math.round(LETTERS.h * UNIT * FINE);
 
-/* the same call 3-plates.js makes, on the letters alone */
+/* the same call 03-plates.js makes, on the letters alone */
 const layer = (st) => S.fromState(Object.assign({ format: "libre", w: W, h: H, doc: "none", bg: "none", imgRef: "",
   px: 0, py: -(W - H) / 2, size: W, imgLo: 0, imgHi: 1, local: 0 }, st), LETTERS).body;
 const ds = (svg) => [...svg.matchAll(/ d="([^"]*)"/g)].map((m) => m[1]).join("");
@@ -42,7 +42,7 @@ const contour = ds(layer({ treat: "contour", levels: 3, lw: FINE, smooth: 4 * FI
 /* the gap of the still mark: 45 letters pixels, here in design units */
 const haloAll = ds(layer({ treat: "stencil", tone: false, thr: 0.04, smooth: 45 * UNIT * FINE, ink: "#000000" }));
 /* the halo is solid: the counters of the letters (inside O, A, C) are filled,
-   as the dilation of 2-mark.py fills them. Outer outlines and holes run in
+   as the dilation of 02-mark.py fills them. Outer outlines and holes run in
    opposite directions; keep the direction of the largest outline. */
 const area = (p) => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0) / 2;
 const subs = haloAll.match(/M[^M]*/g).map((d) => ({ d, a: area([...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => [+m[1], +m[2]])) }));
@@ -52,7 +52,7 @@ const halo = subs.filter((s) => Math.sign(s.a) === Math.sign(big.a)).map((s) => 
 const data = {
   width: W / FINE, height: H / FINE, fine: FINE,     // paths are in units x FINE: the sketch scales them down
   letters: { contour, halo },
-  earth: { x: +(2135 * UNIT).toFixed(1), y: +(630 * UNIT).toFixed(1) },   // EARTH_AT of 2-mark.py
+  earth: { x: +(2135 * UNIT).toFixed(1), y: +(630 * UNIT).toFixed(1) },   // EARTH_AT of 02-mark.py
 };
 fs.mkdirSync(path.join(HERE, "motion"), { recursive: true });
 fs.writeFileSync(path.join(HERE, "motion", "data.json"), JSON.stringify(data));

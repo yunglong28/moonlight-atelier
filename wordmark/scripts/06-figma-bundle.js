@@ -6,10 +6,10 @@ four inks and its halo (out/mark/*.svg), the twelve backgrounds without the
 mark (proofs/assets/mte-bg-*.jpg) and the twelve composed posters
 (proofs/img/mte-poster-*.jpg), images as base64.
 
-Usage:  node 6-figma-bundle.js      Needs: steps 3 and 4 done. */
+Usage:  node scripts/06-figma-bundle.js      Needs: steps 3 and 4 done. */
 const fs = require("fs");
 const path = require("path");
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 const rd = (...p) => fs.readFileSync(path.join(HERE, ...p));
 const assets = JSON.parse(rd("out", "assets.json"));
 const bundle = {

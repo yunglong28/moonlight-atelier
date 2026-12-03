@@ -1,5 +1,5 @@
 /* The posters as data: palette, logo colourways, the twelve posters and what
-   their images are. Read by 3-plates.js (the SVGs) and 9-atelier.js (the
+   their images are. Read by 03-plates.js (the SVGs) and 09-atelier.js (the
    atelier's presets), so a change here reaches both. */
 const { INK } = require("./engine/_core.js");
 

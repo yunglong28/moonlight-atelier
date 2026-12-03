@@ -6,7 +6,7 @@ them together, and the separate assets (transparent mark PNGs, backgrounds
 without the mark) in proofs/assets/. proofs/index.html is the page shared with the group: it
 reads the JPEGs from proofs/img/ by name, so rerunning this step updates it.
 
-Usage:  node 4-proofs.js
+Usage:  node scripts/04-proofs.js
 Needs:  npm install puppeteer-core (in wordmark/), and Google Chrome.
         Set CHROME=/path/to/chrome if it is not in the usual place. */
 const fs = require("fs");
@@ -15,7 +15,7 @@ let puppeteer;
 try { puppeteer = require("puppeteer-core"); }
 catch (e) { console.error("run `npm install puppeteer-core` in wordmark/ first"); process.exit(1); }
 
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 const CHROME = process.env.CHROME || [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",

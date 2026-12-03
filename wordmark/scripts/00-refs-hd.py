@@ -12,13 +12,13 @@ resolution the original has (up to LONG px) and with all 256 grey levels.
 The proportions are the originals', the same as refs/, so every poster keeps
 its framing: only the detail inside it changes.
 
-Usage:  python3 0-refs.py         Needs: pillow; NUOVE REF/ at the repo root
-Writes: sources/refs-hd/<slug>.png (read by 3-plates.js and the atelier
+Usage:  python3 scripts/00-refs-hd.py         Needs: pillow; NUOVE REF/ at the repo root
+Writes: sources/refs-hd/<slug>.png (read by 03-plates.js and the atelier
         before refs/, when present)"""
 import os
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
 ICON = os.path.join(HERE, "..", "NUOVE REF", "moonlight-time-exchange", "visual", "iconography", "images")
 OUT = os.path.join(HERE, "sources", "refs-hd")
 LONG = 2000   # long side, px, at most

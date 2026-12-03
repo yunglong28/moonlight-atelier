@@ -3,7 +3,7 @@
 Two styles, Solid and Contour, with the shapes of version 0.1 (kept in
 type/v0.1/ for comparison): every glyph is the mark's blend of ADAXI and
 Liberation Sans Bold (the grotesque: Arial's shapes, under the SIL OFL), as a
-distance field, the same function as 1-letters.py. What changed is how a
+distance field, the same function as 01-letters.py. What changed is how a
 shape becomes a font:
 
   Outlines   potrace (the tracer inside Inkscape) turns each shape into cubic
@@ -30,7 +30,7 @@ under the OpenType feature ss01 "Signs" (and salt): moon O, hourglass I,
 crescents X, eye A. Illustrator: OpenType panel > Stylistic sets; Figma: Type
 details > Stylistic sets > Set 1.
 
-Usage:  python3 8-typeface.py
+Usage:  python3 scripts/08-typeface.py
 Needs:  numpy, scipy, pillow, matplotlib, potracer, ufoLib2, fontmake, brotli;
         fonts/ADAXI.ttf (not in git).
 Writes: type/src/MTEMoonlight-{Solid,Contour}.ufo,
@@ -47,8 +47,8 @@ from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.agl import UV2AGL
 from fontTools.ttLib import TTFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("letters", os.path.join(HERE, "1-letters.py"))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
+spec = importlib.util.spec_from_file_location("letters", os.path.join(HERE, "scripts", "01-letters.py"))
 L = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(L)
 LIB = os.path.join(HERE, "..", "fonts", "LiberationSans-Bold.ttf")

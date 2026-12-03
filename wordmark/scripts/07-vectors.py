@@ -23,7 +23,7 @@ It also writes out/figma/mark-lines/: the mark with its lines kept as
 strokes (simplified with Douglas-Peucker), for whoever wants to change the
 line weight in Figma, and for the atelier.
 
-Usage:  python3 7-vectors.py
+Usage:  python3 scripts/07-vectors.py
 Needs:  cairosvg, potracer, pillow, numpy
 Reads:  out/mark, out/backgrounds, out/posters   Writes: out/figma/<same>/, out/figma/mark-lines/"""
 import os, re, io, glob
@@ -33,7 +33,7 @@ from PIL import Image
 import cairosvg
 import potrace
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the wordmark folder
 SCALE = 3          # the layer is drawn this many times larger before tracing
 SPECK = 2          # specks smaller than this (px², at poster size) are dropped
 NAMES = {"#bb80e7": "Lilac", "#a3e20b": "Acid", "#0c0e13": "Night", "#ece8dd": "Paper",

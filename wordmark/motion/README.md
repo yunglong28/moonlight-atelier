@@ -1,6 +1,8 @@
-# The mark in motion
+# The mark in motion, redrawn
 
-A p5.js sketch of the mark: the letters stay still, and the Moon's orbit turns
+The logo in motion, faithful to the still logo, is made by `../scripts/11-mark-loop.py`
+(videos in `../out/motion/mte-mark-loop-*`). This folder holds a redrawn
+variant: a p5.js sketch of the mark, live in the browser: the letters stay still, and the Moon's orbit turns
 around the Earth after TIME, the way it precesses in the sky. Each orbit is an
 ellipse with the Earth at one focus. Six of them are drawn at once, each turned
 22° further than the one before; during one loop of 8 seconds every orbit moves
@@ -41,10 +43,10 @@ Everything that shapes the motion is at the top of `sketch.js`:
 |---|---|
 | `sketch.js` | the sketch, by hand |
 | `index.html` | the page: p5.js 1.11.3 from cdnjs, with the copy in this folder as fallback |
-| `data.json` | the letters' contour lines and their halo as SVG paths, and where the Earth sits; written by `../10-motion.js` from `../build/letters-stack.png` |
+| `data.json` | the letters' contour lines and their halo as SVG paths, and where the Earth sits; written by `../scripts/10-motion-sketch.js` from `../build/letters-stack.png` |
 | `p5.min.js`, `p5.LICENSE.txt` | p5.js, LGPL 2.1, kept here so the page works offline |
 
-The videos are made by `node 10-motion.js render all` (headless Chrome, then
+The videos are made by `node scripts/10-motion-sketch.js render all` (headless Chrome, then
 ffmpeg) into `../out/motion/`: an MP4 for screens and social posts, and a GIF
 (720 px, 15 frames a second) for places that take no video. They are not in
 git, being rebuilt in a minute and a half.

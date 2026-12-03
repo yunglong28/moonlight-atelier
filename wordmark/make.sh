@@ -4,17 +4,18 @@
 # without the font, skip them: build/ already holds their output.
 set -e
 cd "$(dirname "$0")"
-if [ -d "../NUOVE REF" ]; then python3 0-arena.py; python3 0-refs.py; else echo "NUOVE REF/ missing: keeping sources/arena/ as it is"; fi
+if [ -d "../NUOVE REF" ]; then python3 scripts/00-arena-crops.py; python3 scripts/00-refs-hd.py; else echo "NUOVE REF/ missing: keeping sources/arena/ as it is"; fi
 if [ -f ../fonts/ADAXI.ttf ]; then
-  python3 1-letters.py
-  python3 2-mark.py
-  python3 8-typeface.py
+  python3 scripts/01-letters.py
+  python3 scripts/02-mark.py
+  python3 scripts/08-typeface.py
 else
   echo "fonts/ADAXI.ttf missing: keeping the masks already in build/"
 fi
-node 3-plates.js
-python3 7-vectors.py
-if [ -d node_modules/puppeteer-core ]; then node 4-proofs.js; node 5-pdf.js; node 6-figma-bundle.js; else echo "skip proofs: run npm install in wordmark/"; fi
-node 9-atelier.js
-node 10-motion.js
-if [ -d node_modules/puppeteer-core ] && command -v ffmpeg >/dev/null; then node 10-motion.js render all; else echo "skip motion videos: needs npm install and ffmpeg"; fi
+node scripts/03-plates.js
+python3 scripts/07-vectors.py
+if [ -d node_modules/puppeteer-core ]; then node scripts/04-proofs.js; node scripts/05-pdf.js; node scripts/06-figma-bundle.js; else echo "skip proofs: run npm install in wordmark/"; fi
+node scripts/09-atelier.js
+node scripts/10-motion-sketch.js
+if [ -d node_modules/puppeteer-core ] && command -v ffmpeg >/dev/null; then node scripts/10-motion-sketch.js render all; else echo "skip motion videos: needs npm install and ffmpeg"; fi
+if command -v ffmpeg >/dev/null; then python3 scripts/11-mark-loop.py; else echo "skip the mark loop: needs ffmpeg"; fi

@@ -1,6 +1,6 @@
 /* Step 9. The atelier: a web page to make posters, in atelier/.
 
-atelier-page.html is the page as written; this step puts beside it what it
+09-atelier-page.html is the page as written; this step puts beside it what it
 loads, so atelier/ is a folder any static host (or a Claude page) can serve:
   engine.js     the drawing engine (engine/*.js) wrapped for the browser,
                 each module in its own scope, exposed as MOONLIGHT
@@ -12,15 +12,15 @@ loads, so atelier/ is a folder any static host (or a Claude page) can serve:
   data.json     the images (title, source, licence, public or internal), the
                 twelve posters as presets (posters.js), the mark's outlines
 
-Usage:  node 9-atelier.js      Needs: steps 0, 3, 4, 7, 8; npm install (opentype.js)
+Usage:  node scripts/09-atelier.js      Needs: steps 0, 3, 4, 7, 8; npm install (opentype.js)
 Open:   any static server on atelier/, e.g. python3 -m http.server -d atelier */
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
-const { POSTERS, META, C } = require("./posters.js");
-const { REFS } = require("./engine/_refs.js");
+const { POSTERS, META, C } = require("../posters.js");
+const { REFS } = require("../engine/_refs.js");
 
-const HERE = __dirname;
+const HERE = path.join(__dirname, "..");   // the wordmark folder
 const OUT = path.join(HERE, "atelier");
 for (const d of ["", "fonts", "refs", "thumbs"]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 const cp = (from, to) => fs.copyFileSync(from, path.join(OUT, to));
@@ -59,7 +59,7 @@ for (const s of ["Solid", "Contour"]) for (const x of ["ttf", "otf"]) cp(path.jo
 /* images: the twelve posters' first, then the library, then the board */
 const refs = [];
 const seen = new Set();
-/* the same files 3-plates.js reads: full resolution when step 0b has run */
+/* the same files 03-plates.js reads: full resolution when step 0b has run */
 const fileOf = (img) => {
   if (img.startsWith("arena/")) return path.join(HERE, "sources", img + ".png");
   const hd = path.join(HERE, "sources", "refs-hd", img + ".png");
@@ -96,6 +96,6 @@ const dOf = (file) => [...fs.readFileSync(path.join(HERE, "out", "figma", "mark-
 const mark = { contour: dOf("mte-mark-lilac.svg"), halo: dOf("mte-mark-halo.svg"), box: { x: 60, y: -20 + (820 * 0.83 - 820) / 2, w: 820 } };
 
 fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify({ refs, presets, mark }));
-fs.copyFileSync(path.join(HERE, "atelier-page.html"), path.join(OUT, "index.html"));
+fs.copyFileSync(path.join(HERE, "scripts", "09-atelier-page.html"), path.join(OUT, "index.html"));
 const size = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? size(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
 console.log(`atelier/  ${refs.length} images, ${presets.length} presets, ${(size(OUT) / 1048576).toFixed(1)} MB`);
